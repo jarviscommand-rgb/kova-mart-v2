@@ -231,7 +231,7 @@ export default function OrderDetailPage() {
           <CardTitle>{t('order.pickupCode')}</CardTitle>
         </CardHeader>
         <CardContent className="text-center">
-          <p className="font-mono text-4xl font-bold tracking-widest text-red-600">
+          <p className="font-mono text-2xl font-bold sm:text-4xl tracking-widest text-red-600">
             {order.pickupAuthCode}
           </p>
           <p className="mt-2 text-sm text-gray-500">

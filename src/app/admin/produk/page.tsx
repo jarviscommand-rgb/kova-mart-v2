@@ -192,7 +192,7 @@ export default function AdminProducts() {
               title={t('admin.noProducts')}
             />
           ) : (
-            <Table>
+            <div className="overflow-x-auto"><Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('admin.image')}</TableHead>
@@ -252,7 +252,7 @@ export default function AdminProducts() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </Table></div>
           )}
         </CardContent>
       </Card>

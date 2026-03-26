@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
-import { ShoppingCart, ArrowLeft, CheckCircle, Shield } from 'lucide-react'
+import { ShoppingCart, ArrowLeft, CheckCircle, Shield, ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -58,6 +58,16 @@ export default function ProductDetailPage() {
     addItem(product)
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
+  }
+
+  const imageCount = product?.images?.length ?? 0
+
+  function prevImage() {
+    setSelectedImage((prev) => (prev === 0 ? imageCount - 1 : prev - 1))
+  }
+
+  function nextImage() {
+    setSelectedImage((prev) => (prev === imageCount - 1 ? 0 : prev + 1))
   }
 
   if (loading) {
@@ -126,10 +136,38 @@ export default function ProductDetailPage() {
                 -{discountPercent}%
               </Badge>
             )}
+
+            {/* Arrow navigation */}
+            {imageCount > 1 && (
+              <>
+                <button
+                  onClick={prevImage}
+                  className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 shadow-md transition-colors hover:bg-white"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="size-5 text-gray-700" />
+                </button>
+                <button
+                  onClick={nextImage}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 shadow-md transition-colors hover:bg-white"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="size-5 text-gray-700" />
+                </button>
+              </>
+            )}
           </div>
+
+          {/* Image counter */}
+          {imageCount > 1 && (
+            <p className="mt-2 text-center text-xs text-gray-400">
+              {selectedImage + 1}/{imageCount}
+            </p>
+          )}
+
           {/* Thumbnail strip */}
           {product.images && product.images.length > 1 && (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-2 flex gap-2">
               {product.images.map((img, idx) => (
                 <button
                   key={idx}

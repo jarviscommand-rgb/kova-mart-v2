@@ -115,7 +115,7 @@ export default function AdminOrders() {
               title={t('admin.noOrders')}
             />
           ) : (
-            <Table>
+            <div className="overflow-x-auto"><Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('admin.orderNumber')}</TableHead>
@@ -154,7 +154,7 @@ export default function AdminOrders() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </Table></div>
           )}
         </CardContent>
       </Card>

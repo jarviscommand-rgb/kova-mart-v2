@@ -34,7 +34,8 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Left: Logo + Desktop Nav */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-red-600">
@@ -51,35 +52,44 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
+        {/* Right: Actions */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Language toggle - always visible */}
+          <button
             onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}
-            className="hidden sm:flex"
+            className="flex items-center gap-1 rounded-full border border-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-600 transition-colors hover:border-red-300 hover:text-red-600"
           >
-            <Globe className="mr-1 size-4" />
-            {locale === 'id' ? 'EN' : 'ID'}
-          </Button>
+            <Globe className="size-3.5" />
+            <span>{locale === 'id' ? 'EN' : 'ID'}</span>
+          </button>
 
+          {/* Cart icon with badge */}
           <Link href="/keranjang" className="relative">
-            <Button variant="ghost" size="icon">
+            <Button variant="ghost" size="icon" className="size-9">
               <ShoppingCart className="size-5" />
             </Button>
             {totalItems > 0 && (
               <Badge className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-red-600 p-0 text-[10px] text-white">
-                {totalItems}
+                {totalItems > 99 ? '99+' : totalItems}
               </Badge>
             )}
           </Link>
 
+          {/* User menu - desktop only */}
           {isAuthenticated ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="hidden items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 sm:flex">
-                  <User className="mr-1 size-4" />
-                  {user?.fullName?.split(' ')[0] || 'User'}
+              <DropdownMenuTrigger className="hidden items-center gap-2 rounded-full border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 sm:flex">
+                <div className="flex size-6 items-center justify-center rounded-full bg-red-100 text-xs font-bold text-red-600">
+                  {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+                </div>
+                <span className="max-w-[100px] truncate">{user?.fullName?.split(' ')[0] || 'User'}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                <div className="px-3 py-2">
+                  <p className="text-sm font-medium text-gray-900">{user?.fullName}</p>
+                  <p className="text-xs text-gray-500">{user?.email}</p>
+                </div>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <Link href="/dashboard" className="flex w-full items-center">
                     <LayoutDashboard className="mr-2 size-4" /> {t('nav.dashboard')}
@@ -109,6 +119,7 @@ export function Navbar() {
             </div>
           )}
 
+          {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger className="inline-flex items-center justify-center rounded-md p-2 text-gray-700 hover:bg-gray-100 md:hidden">
                 <Menu className="size-5" />
@@ -116,6 +127,17 @@ export function Navbar() {
             <SheetContent side="right" className="w-72">
               <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
               <div className="flex flex-col gap-4 pt-8">
+                {isAuthenticated && (
+                  <div className="mb-2 flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+                    <div className="flex size-10 items-center justify-center rounded-full bg-red-100 text-sm font-bold text-red-600">
+                      {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-gray-900">{user?.fullName}</p>
+                      <p className="truncate text-xs text-gray-500">{user?.email}</p>
+                    </div>
+                  </div>
+                )}
                 {navLinks.map(link => (
                   <Link
                     key={link.href}

@@ -110,7 +110,7 @@ export default function AdminUsers() {
               title={t('admin.noUsers')}
             />
           ) : (
-            <Table>
+            <div className="overflow-x-auto"><Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>{t('admin.name')}</TableHead>
@@ -139,7 +139,7 @@ export default function AdminUsers() {
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </Table></div>
           )}
         </CardContent>
       </Card>

@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Badge } from '@/components/ui/badge'
+import { User, Mail, Phone, CreditCard, CheckCircle, AlertCircle, Pencil } from 'lucide-react'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
@@ -63,6 +65,7 @@ export default function DashboardPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8">
         <Skeleton className="mb-6 h-8 w-64" />
+        <Skeleton className="mb-6 h-40 w-full rounded-xl" />
         <div className="mb-8 grid gap-4 sm:grid-cols-3">
           <Skeleton className="h-32 w-full rounded-xl" />
           <Skeleton className="h-32 w-full rounded-xl" />
@@ -76,15 +79,63 @@ export default function DashboardPage() {
     )
   }
 
+  const usedCredit = credit?.usedCredit ?? 0
+  const totalLimit = credit?.totalCreditLimit ?? 1
+  const creditUsagePercent = Math.min(Math.round((usedCredit / totalLimit) * 100), 100)
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="mb-6 text-2xl font-bold text-gray-900">
         {t('dashboard.welcome')}, {user?.fullName}
       </h1>
 
+      {/* User Profile Card */}
+      <Card className="mb-6">
+        <CardContent className="p-4 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-red-100 text-xl font-bold text-red-600">
+                {user?.fullName?.charAt(0).toUpperCase() || 'U'}
+              </div>
+              <div className="min-w-0 space-y-1.5">
+                <h2 className="text-lg font-semibold text-gray-900">{user?.fullName}</h2>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <Mail className="size-3.5 shrink-0" />
+                  <span className="truncate">{user?.email}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <Phone className="size-3.5 shrink-0" />
+                  <span>{user?.phoneNumber || '-'}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <CreditCard className="size-3.5 shrink-0" />
+                  <span>KKS: {user?.kksCardNumber || '-'}</span>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  {user?.isIdentityVerified ? (
+                    <Badge className="gap-1 bg-green-100 text-green-700 hover:bg-green-100">
+                      <CheckCircle className="size-3" /> Terverifikasi
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="gap-1 border-yellow-300 text-yellow-700">
+                      <AlertCircle className="size-3" /> Belum Terverifikasi
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="shrink-0 gap-1.5">
+              <Pencil className="size-3.5" />
+              Edit Profil
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Credit Info Cards */}
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <Card>
-          <CardHeader>
+          <CardHeader className="pb-2">
             <CardTitle className="text-sm text-gray-500">
               {t('dashboard.availableCredit')}
             </CardTitle>
@@ -97,7 +148,7 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="pb-2">
             <CardTitle className="text-sm text-gray-500">
               {t('dashboard.monthlyAllocation')}
             </CardTitle>
@@ -110,18 +161,40 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="pb-2">
             <CardTitle className="text-sm text-gray-500">
               {t('dashboard.totalSpent')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-gray-900">
-              {formatCurrency(credit?.usedCredit ?? 0)}
+              {formatCurrency(usedCredit)}
             </p>
           </CardContent>
         </Card>
       </div>
+
+      {/* Credit Usage Progress */}
+      <Card className="mb-8">
+        <CardContent className="p-4 sm:p-6">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-700">Penggunaan Kredit</span>
+            <span className="text-sm text-gray-500">{creditUsagePercent}%</span>
+          </div>
+          <div className="h-3 w-full overflow-hidden rounded-full bg-gray-100">
+            <div
+              className={`h-full rounded-full transition-all ${
+                creditUsagePercent > 80 ? 'bg-red-500' : creditUsagePercent > 50 ? 'bg-yellow-500' : 'bg-green-500'
+              }`}
+              style={{ width: `${creditUsagePercent}%` }}
+            />
+          </div>
+          <div className="mt-2 flex justify-between text-xs text-gray-400">
+            <span>{formatCurrency(usedCredit)} terpakai</span>
+            <span>{formatCurrency(totalLimit)} limit</span>
+          </div>
+        </CardContent>
+      </Card>
 
       <Separator className="my-6" />
 

@@ -103,7 +103,7 @@ export default function AdminDashboard() {
           <CardTitle>{t('admin.recent')} {t('admin.orders')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
+          <div className="overflow-x-auto"><Table>
             <TableHeader>
               <TableRow>
                 <TableHead>{t('admin.orderNumber')}</TableHead>
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
                 </TableRow>
               )}
             </TableBody>
-          </Table>
+          </Table></div>
         </CardContent>
       </Card>
     </div>
