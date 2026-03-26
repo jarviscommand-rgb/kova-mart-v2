@@ -1,65 +1,138 @@
-import Image from "next/image";
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { ShoppingBag, Users, Percent, CreditCard, UserPlus, Package, Building2, Calendar } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { ProductCard } from '@/components/ProductCard'
+import { SkeletonCard } from '@/components/SkeletonCard'
+import { useTranslation } from '@/lib/i18n'
+import { createBrowserClient } from '@/lib/supabase'
+import type { Product } from '@/lib/types'
 
 export default function Home() {
+  const { t } = useTranslation()
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchFeatured() {
+      try {
+        const supabase = createBrowserClient()
+        const { data } = await supabase
+          .from('products')
+          .select('*')
+          .eq('isActive', true)
+          .eq('isFeatured', true)
+          .limit(4)
+        setProducts(data || [])
+      } catch {
+        // silently fail
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchFeatured()
+  }, [])
+
+  const stats = [
+    { icon: Users, label: t('home.statsUsers') },
+    { icon: Building2, label: t('home.statsCoops') },
+    { icon: Percent, label: t('home.statsInterest') },
+    { icon: CreditCard, label: t('home.statsCredit') },
+  ]
+
+  const steps = [
+    { icon: UserPlus, title: t('home.step1Title'), desc: t('home.step1Desc') },
+    { icon: Package, title: t('home.step2Title'), desc: t('home.step2Desc') },
+    { icon: Building2, title: t('home.step3Title'), desc: t('home.step3Desc') },
+    { icon: Calendar, title: t('home.step4Title'), desc: t('home.step4Desc') },
+  ]
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col">
+      {/* Hero */}
+      <section className="bg-gradient-to-br from-red-600 to-red-800 px-4 py-20 text-white sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl text-center">
+          <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-2xl bg-white/20">
+            <ShoppingBag className="size-8" />
+          </div>
+          <h1 className="mb-4 text-3xl font-bold sm:text-4xl lg:text-5xl">{t('home.heroTitle')}</h1>
+          <p className="mx-auto mb-8 max-w-2xl text-lg text-red-100">{t('home.heroSubtitle')}</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/produk">
+              <Button size="lg" className="bg-white text-red-600 hover:bg-gray-100">{t('home.cta')}</Button>
+            </Link>
+            <Link href="/cara-kerja">
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">{t('home.howItWorks')}</Button>
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Stats */}
+      <section className="-mt-8 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 lg:grid-cols-4">
+          {stats.map((stat, i) => (
+            <Card key={i} className="border-0 shadow-lg">
+              <CardContent className="flex items-center gap-3 p-4">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-red-100">
+                  <stat.icon className="size-5 text-red-600" />
+                </div>
+                <span className="text-sm font-semibold text-gray-900">{stat.label}</span>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      </main>
+      </section>
+
+      {/* Featured Products */}
+      <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-gray-900">{t('home.featuredProducts')}</h2>
+            <Link href="/produk" className="text-sm font-medium text-red-600 hover:text-red-700">
+              {t('home.viewAll')} &rarr;
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {loading
+              ? Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
+              : products.map(product => <ProductCard key={product.id} product={product} />)
+            }
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section className="bg-gray-50 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="mb-12 text-center text-2xl font-bold text-gray-900">{t('home.howItWorks')}</h2>
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step, i) => (
+              <div key={i} className="text-center">
+                <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-red-100">
+                  <step.icon className="size-7 text-red-600" />
+                </div>
+                <h3 className="mb-2 font-semibold text-gray-900">{step.title}</h3>
+                <p className="text-sm text-gray-600">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="mb-4 text-2xl font-bold text-gray-900">{t('home.cta')}</h2>
+          <p className="mb-8 text-gray-600">{t('home.ctaSubtitle')}</p>
+          <Link href="/daftar">
+            <Button size="lg" className="bg-red-600 text-white hover:bg-red-700">{t('nav.register')}</Button>
+          </Link>
+        </div>
+      </section>
     </div>
-  );
+  )
 }
