@@ -17,6 +17,7 @@ import {
   Menu,
   LogOut,
   Loader2,
+  Shield,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -29,7 +30,7 @@ const navItems = [
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, isAuthenticated, loading, logout } = useAuth()
+  const { isAdmin, isAuthenticated, loading, logout, user } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
   const { t } = useTranslation()
@@ -79,9 +80,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     </nav>
   )
 
+  const UserInfo = () => (
+    <div className="border-t p-3">
+      <div className="mb-3 flex items-center gap-3 rounded-lg bg-gray-50 px-3 py-2.5">
+        <div className="flex size-9 items-center justify-center rounded-full bg-red-100 text-red-700">
+          <Shield className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-gray-900">
+            {user?.fullName || 'Admin'}
+          </p>
+          <p className="truncate text-xs text-gray-500">
+            {user?.email || ''}
+          </p>
+        </div>
+      </div>
+      <Button
+        variant="ghost"
+        className="w-full justify-start gap-3 text-gray-600"
+        onClick={() => { logout(); router.push('/') }}
+      >
+        <LogOut className="size-5" />
+        {t('nav.logout')}
+      </Button>
+    </div>
+  )
+
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <aside className="hidden w-64 shrink-0 border-r bg-white lg:block">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-white lg:flex">
         <div className="flex h-14 items-center gap-2 px-4">
           <Package className="size-6 text-red-600" />
           <span className="text-lg font-bold text-gray-900">KovaMart</span>
@@ -90,19 +117,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </span>
         </div>
         <Separator />
-        <div className="p-3">
+        <div className="flex-1 p-3">
           <NavLinks />
         </div>
-        <div className="mt-auto border-t p-3">
-          <Button
-            variant="ghost"
-            className="w-full justify-start gap-3 text-gray-600"
-            onClick={() => { logout(); router.push('/') }}
-          >
-            <LogOut className="size-5" />
-            {t('nav.logout')}
-          </Button>
-        </div>
+        <UserInfo />
       </aside>
 
       <div className="flex flex-1 flex-col">
@@ -117,8 +135,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <SheetHeader>
                 <SheetTitle>KovaMart Admin</SheetTitle>
               </SheetHeader>
-              <div className="p-3">
-                <NavLinks onNavigate={() => setMobileOpen(false)} />
+              <div className="flex h-full flex-col">
+                <div className="flex-1 p-3">
+                  <NavLinks onNavigate={() => setMobileOpen(false)} />
+                </div>
+                <UserInfo />
               </div>
             </SheetContent>
           </Sheet>

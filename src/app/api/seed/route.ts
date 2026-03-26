@@ -8,6 +8,137 @@ const MANUFACTURER_IDS = {
   Miyako: '6ccc39d5-938a-4d2a-84f3-c510e1345090',
 } as const
 
+const SEED_MANUFACTURERS = [
+  {
+    id: MANUFACTURER_IDS.Samsung,
+    companyName: 'Samsung Electronics Indonesia',
+    brandName: 'Samsung',
+    country: 'Indonesia',
+    isActive: true,
+    isVerified: true,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: MANUFACTURER_IDS.Xiaomi,
+    companyName: 'Xiaomi Indonesia',
+    brandName: 'Xiaomi',
+    country: 'Indonesia',
+    isActive: true,
+    isVerified: true,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: MANUFACTURER_IDS.Miyako,
+    companyName: 'Miyako',
+    brandName: 'Miyako',
+    country: 'Indonesia',
+    isActive: true,
+    isVerified: true,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+]
+
+const SEED_COOPERATIVES = [
+  {
+    id: randomUUID(),
+    name: 'Koperasi Sejahtera Mandiri',
+    code: 'KSM',
+    type: 'MULTI',
+    address: 'Jl. Merpati No. 12, Tebet, Jakarta Selatan 12810',
+    province: 'DKI Jakarta',
+    regency: 'Jakarta Selatan',
+    phoneNumber: '021-8310456',
+    whatsappNumber: '081234567001',
+    email: 'info@kopsejahtera.id',
+    isActive: true,
+    status: 'ACTIVE',
+    managerName: 'Budi Santoso',
+    managerPhone: '081234567001',
+    staffCount: 12,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: randomUUID(),
+    name: 'Koperasi Harapan Bangsa',
+    code: 'KHB',
+    type: 'MULTI',
+    address: 'Jl. Braga No. 45, Sumur Bandung, Bandung 40111',
+    province: 'Jawa Barat',
+    regency: 'Bandung',
+    phoneNumber: '022-4231890',
+    whatsappNumber: '081234567002',
+    email: 'info@kopharapan.id',
+    isActive: true,
+    status: 'ACTIVE',
+    managerName: 'Siti Rahayu',
+    managerPhone: '081234567002',
+    staffCount: 8,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: randomUUID(),
+    name: 'Koperasi Maju Bersama',
+    code: 'KMB',
+    type: 'MULTI',
+    address: 'Jl. Tunjungan No. 78, Genteng, Surabaya 60275',
+    province: 'Jawa Timur',
+    regency: 'Surabaya',
+    phoneNumber: '031-5321890',
+    whatsappNumber: '081234567003',
+    email: 'info@kopmaju.id',
+    isActive: true,
+    status: 'ACTIVE',
+    managerName: 'Ahmad Fauzi',
+    managerPhone: '081234567003',
+    staffCount: 15,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: randomUUID(),
+    name: 'Koperasi Berkah Bersama',
+    code: 'KBB',
+    type: 'MULTI',
+    address: 'Jl. Pandanaran No. 33, Semarang Tengah, Semarang 50134',
+    province: 'Jawa Tengah',
+    regency: 'Semarang',
+    phoneNumber: '024-3541290',
+    whatsappNumber: '081234567004',
+    email: 'info@kopberkah.id',
+    isActive: true,
+    status: 'ACTIVE',
+    managerName: 'Dewi Lestari',
+    managerPhone: '081234567004',
+    staffCount: 10,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: randomUUID(),
+    name: 'Koperasi Gotong Royong',
+    code: 'KGR',
+    type: 'MULTI',
+    address: 'Jl. Malioboro No. 56, Gedongtengen, Yogyakarta 55271',
+    province: 'DI Yogyakarta',
+    regency: 'Yogyakarta',
+    phoneNumber: '0274-561234',
+    whatsappNumber: '081234567005',
+    email: 'info@kopgotong.id',
+    isActive: true,
+    status: 'ACTIVE',
+    managerName: 'Hendra Wijaya',
+    managerPhone: '081234567005',
+    staffCount: 9,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+  },
+]
+
 const SEED_PRODUCTS = [
   {
     name: 'Samsung Galaxy A15',
@@ -305,10 +436,33 @@ export async function GET() {
   try {
     const supabase = createClient()
 
-    // Add IDs to products
+    // 1. Seed manufacturers (upsert by id)
+    const { error: mfgError } = await supabase
+      .from('manufacturers')
+      .upsert(SEED_MANUFACTURERS, { onConflict: 'id' })
+
+    if (mfgError) {
+      return NextResponse.json(
+        { error: 'Failed to seed manufacturers', details: mfgError.message },
+        { status: 500 }
+      )
+    }
+
+    // 2. Seed cooperatives (upsert by code)
+    const { error: coopError } = await supabase
+      .from('cooperatives')
+      .upsert(SEED_COOPERATIVES, { onConflict: 'code' })
+
+    if (coopError) {
+      return NextResponse.json(
+        { error: 'Failed to seed cooperatives', details: coopError.message },
+        { status: 500 }
+      )
+    }
+
+    // 3. Seed products (upsert by SKU)
     const productsWithIds = SEED_PRODUCTS.map(p => ({ ...p, id: randomUUID() }))
 
-    // Upsert products by SKU to make it idempotent
     const { data: products, error } = await supabase
       .from('products')
       .upsert(productsWithIds, { onConflict: 'sku' })
@@ -321,10 +475,9 @@ export async function GET() {
       )
     }
 
-    // Seed demo user
+    // 4. Seed demo user
     let demoUserResult = null
     try {
-      // Create demo auth user via admin API
       const { data: authData, error: authError } = await supabase.auth.admin.createUser({
         email: 'demo@kovamart.id',
         password: 'demo123',
@@ -332,7 +485,6 @@ export async function GET() {
       })
 
       if (authData?.user) {
-        // Create user profile
         const { error: profileError } = await supabase
           .from('users')
           .upsert({
@@ -347,7 +499,6 @@ export async function GET() {
             createdAt: new Date().toISOString(),
           }, { onConflict: 'id' })
 
-        // Create credit profile
         const { error: creditError } = await supabase
           .from('credits')
           .upsert({
@@ -369,16 +520,18 @@ export async function GET() {
       } else if (authError) {
         demoUserResult = { error: authError.message, note: 'User may already exist' }
       }
-    } catch (demoErr) {
+    } catch {
       demoUserResult = { error: 'Failed to create demo user', note: 'User may already exist' }
     }
 
     return NextResponse.json({
-      message: 'Seeded 10 products + demo user',
+      message: 'Seeded 3 manufacturers, 5 cooperatives, 10 products + demo user',
+      manufacturers: SEED_MANUFACTURERS.length,
+      cooperatives: SEED_COOPERATIVES.length,
       products: products ?? [],
       demoUser: demoUserResult,
     })
-  } catch (err) {
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

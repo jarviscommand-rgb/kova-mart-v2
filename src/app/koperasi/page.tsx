@@ -23,6 +23,7 @@ function CooperativeSkeleton() {
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-24 w-full rounded-lg" />
         <Skeleton className="h-6 w-16" />
       </CardContent>
     </Card>
@@ -42,6 +43,7 @@ export default function KoperasiPage() {
         const { data, error } = await supabase
           .from('cooperatives')
           .select('*')
+          .eq('isActive', true)
           .order('name')
 
         if (error) throw error
@@ -62,7 +64,9 @@ export default function KoperasiPage() {
     return cooperatives.filter(
       (c) =>
         c.name.toLowerCase().includes(query) ||
-        c.address.toLowerCase().includes(query)
+        c.address.toLowerCase().includes(query) ||
+        (c.regency && c.regency.toLowerCase().includes(query)) ||
+        (c.province && c.province.toLowerCase().includes(query))
     )
   }, [cooperatives, search])
 
@@ -70,10 +74,13 @@ export default function KoperasiPage() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       {/* Header */}
       <div className="mb-8 text-center">
+        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-red-50">
+          <Building2 className="size-8 text-red-600" />
+        </div>
         <h1 className="mb-3 text-3xl font-bold text-gray-900">
           {t('koperasi.title')}
         </h1>
-        <p className="text-lg text-gray-600">
+        <p className="mx-auto max-w-2xl text-lg text-gray-600">
           {t('koperasi.subtitle')}
         </p>
       </div>
@@ -83,7 +90,7 @@ export default function KoperasiPage() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <Input
           type="text"
-          placeholder={`${t('common.search')}...`}
+          placeholder="Cari koperasi berdasarkan nama atau lokasi..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-10"
@@ -112,7 +119,7 @@ export default function KoperasiPage() {
       {!loading && filtered.length > 0 && (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((coop) => (
-            <Card key={coop.id}>
+            <Card key={coop.id} className="transition-shadow hover:shadow-md">
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span className="truncate">{coop.name}</span>
@@ -120,6 +127,16 @@ export default function KoperasiPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-gray-600">
+                {/* Map placeholder */}
+                <div className="flex items-center justify-center rounded-lg bg-gray-100 py-6">
+                  <div className="flex flex-col items-center gap-1 text-gray-400">
+                    <MapPin className="size-6" />
+                    <span className="text-xs">
+                      {coop.regency || coop.province || 'Lokasi'}
+                    </span>
+                  </div>
+                </div>
+
                 <div className="flex items-start gap-2">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
                   <span>{coop.address}</span>
@@ -133,10 +150,15 @@ export default function KoperasiPage() {
                 )}
 
                 {coop.whatsappNumber && (
-                  <div className="flex items-center gap-2">
+                  <a
+                    href={`https://wa.me/${coop.whatsappNumber.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-green-600 hover:underline"
+                  >
                     <Phone className="h-4 w-4 shrink-0 text-green-500" />
-                    <span>{t('koperasi.whatsapp')}: {coop.whatsappNumber}</span>
-                  </div>
+                    <span>WhatsApp: {coop.whatsappNumber}</span>
+                  </a>
                 )}
 
                 {coop.email && (
@@ -155,7 +177,7 @@ export default function KoperasiPage() {
 
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 shrink-0 text-gray-400" />
-                  <span>{t('koperasi.staff')}: {coop.staffCount}</span>
+                  <span>{t('koperasi.staff')}: {coop.staffCount} orang</span>
                 </div>
               </CardContent>
             </Card>

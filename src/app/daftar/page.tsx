@@ -22,8 +22,15 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast } from 'sonner'
+import { UserPlus, User, CreditCard, Check } from 'lucide-react'
 
 const TOTAL_STEPS = 3
+
+const STEP_CONFIG = [
+  { icon: UserPlus, name: 'Informasi Akun' },
+  { icon: User, name: 'Data Pribadi' },
+  { icon: CreditCard, name: 'Verifikasi KKS' },
+]
 
 export default function RegisterPage() {
   const { t } = useTranslation()
@@ -140,20 +147,50 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit}>
           <CardContent className="flex flex-col gap-4">
-            {/* Progress indicator */}
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium">
-                {t('auth.step')} {step} {t('auth.of')} {TOTAL_STEPS}
-              </span>
-              <div className="flex gap-1.5">
-                {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-                  <div
-                    key={i}
-                    className={`h-2 w-8 rounded-full ${
-                      i < step ? 'bg-primary' : 'bg-muted'
-                    }`}
-                  />
-                ))}
+            {/* Step progress with numbered circles and lines */}
+            <div className="mb-2">
+              <div className="flex items-center justify-between">
+                {STEP_CONFIG.map((cfg, i) => {
+                  const stepNum = i + 1
+                  const isCompleted = step > stepNum
+                  const isCurrent = step === stepNum
+                  const Icon = cfg.icon
+                  return (
+                    <div key={i} className="flex flex-1 items-center">
+                      <div className="flex flex-col items-center">
+                        <div
+                          className={`flex size-10 items-center justify-center rounded-full border-2 transition-colors ${
+                            isCompleted
+                              ? 'border-red-600 bg-red-600 text-white'
+                              : isCurrent
+                                ? 'border-red-600 bg-red-50 text-red-700'
+                                : 'border-gray-200 bg-white text-gray-400'
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <Check className="size-5" />
+                          ) : (
+                            <Icon className="size-5" />
+                          )}
+                        </div>
+                        <span
+                          className={`mt-1.5 text-center text-[11px] font-medium ${
+                            isCurrent ? 'text-red-700' : isCompleted ? 'text-gray-700' : 'text-gray-400'
+                          }`}
+                        >
+                          {cfg.name}
+                        </span>
+                      </div>
+                      {i < STEP_CONFIG.length - 1 && (
+                        <div
+                          className={`mx-1 mb-5 h-0.5 flex-1 ${
+                            step > stepNum ? 'bg-red-600' : 'bg-gray-200'
+                          }`}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
 
@@ -201,6 +238,7 @@ export default function RegisterPage() {
               <>
                 {renderField('kksCardNumber', t('auth.kksNumber'), kksCardNumber, setKksCardNumber, {
                   placeholder: t('auth.kksNumber'),
+                  help: 'Kartu Keluarga Sejahtera (KKS) adalah kartu bantuan sosial dari pemerintah Indonesia yang diberikan kepada keluarga kurang mampu. Nomor kartu tertera di bagian depan kartu Anda.',
                 })}
               </>
             )}

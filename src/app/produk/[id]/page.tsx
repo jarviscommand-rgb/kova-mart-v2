@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ImageWithFallback } from '@/components/ImageWithFallback'
+import { ProductCard } from '@/components/ProductCard'
 import { useTranslation } from '@/lib/i18n'
 import { useCart } from '@/lib/cart-store'
 import { createBrowserClient } from '@/lib/supabase'
@@ -25,6 +26,7 @@ export default function ProductDetailPage() {
   const id = params.id as string
 
   const [product, setProduct] = useState<Product | null>(null)
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedWeeks, setSelectedWeeks] = useState(8)
   const [added, setAdded] = useState(false)
@@ -33,6 +35,7 @@ export default function ProductDetailPage() {
   useEffect(() => {
     async function fetchProduct() {
       setLoading(true)
+      setSelectedImage(0)
       try {
         const supabase = createBrowserClient()
         const { data, error } = await supabase
@@ -42,7 +45,19 @@ export default function ProductDetailPage() {
           .single()
 
         if (error) throw error
-        setProduct(data as Product)
+        const prod = data as Product
+        setProduct(prod)
+
+        // Fetch related products from same category
+        const { data: related } = await supabase
+          .from('products')
+          .select('*')
+          .eq('category', prod.category)
+          .eq('isActive', true)
+          .neq('id', prod.id)
+          .limit(4)
+
+        setRelatedProducts((related as Product[]) || [])
       } catch {
         toast.error('Gagal memuat data')
         setProduct(null)
@@ -130,6 +145,7 @@ export default function ProductDetailPage() {
               fill
               className="object-contain p-6"
               sizes="(max-width: 768px) 100vw, 50vw"
+              category={product.category}
             />
             {hasDiscount && (
               <Badge className="absolute top-3 left-3 bg-red-600 text-white">
@@ -320,6 +336,19 @@ export default function ProductDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Related Products */}
+      {relatedProducts.length > 0 && (
+        <div className="mt-16">
+          <Separator className="mb-8" />
+          <h2 className="mb-6 text-xl font-bold text-gray-900">Produk Terkait</h2>
+          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+            {relatedProducts.map((rp) => (
+              <ProductCard key={rp.id} product={rp} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
