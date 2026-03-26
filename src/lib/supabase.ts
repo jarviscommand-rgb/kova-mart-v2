@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createBrowserClient as createSSRBrowserClient } from '@supabase/ssr'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -9,5 +10,5 @@ export function createClient() {
 }
 
 export function createBrowserClient() {
-  return createSupabaseClient(supabaseUrl, supabaseAnonKey)
+  return createSSRBrowserClient(supabaseUrl, supabaseAnonKey)
 }

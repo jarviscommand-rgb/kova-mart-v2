@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react'
 import { MapPin, Phone, Mail, User, Users, Search, Building2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { useTranslation } from '@/lib/i18n'
 import { createBrowserClient } from '@/lib/supabase'
 import type { Cooperative } from '@/lib/types'
@@ -45,8 +46,8 @@ export default function KoperasiPage() {
 
         if (error) throw error
         setCooperatives(data || [])
-      } catch (err) {
-        console.error('Failed to fetch cooperatives:', err)
+      } catch {
+        toast.error('Gagal memuat data')
       } finally {
         setLoading(false)
       }

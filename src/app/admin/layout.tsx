@@ -16,6 +16,7 @@ import {
   Building2,
   Menu,
   LogOut,
+  Loader2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -28,18 +29,27 @@ const navItems = [
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { isAdmin, loading, logout } = useAuth()
+  const { isAdmin, isAuthenticated, loading, logout } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
   const { t } = useTranslation()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    if (!loading && !isAdmin) router.push('/')
-  }, [isAdmin, loading, router])
+    if (!loading && (!isAuthenticated || !isAdmin)) {
+      router.push('/masuk')
+    }
+  }, [isAdmin, isAuthenticated, loading, router])
 
-  if (loading) return <div className="flex min-h-screen items-center justify-center"><div className="text-gray-500">Loading...</div></div>
-  if (!isAdmin) return null
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="size-8 animate-spin text-red-600" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !isAdmin) return null
 
   const isActive = (href: string) =>
     href === '/admin' ? pathname === '/admin' : pathname.startsWith(href)

@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 const TOTAL_STEPS = 3
 
@@ -93,11 +94,14 @@ export default function RegisterPage() {
         phoneNumber, email, password, nik, fullName, address, kksCardNumber,
       })
       if (res.success) {
+        toast.success(t('auth.registerSuccess'))
         router.push('/dashboard')
       } else {
+        toast.error(res.error || t('auth.registerFailed'))
         setServerError(res.error || t('errors.general'))
       }
     } catch {
+      toast.error(t('errors.networkError'))
       setServerError(t('errors.networkError'))
     } finally {
       setIsLoading(false)

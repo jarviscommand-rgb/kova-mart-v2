@@ -2,7 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ShoppingBag, Users, Percent, CreditCard, UserPlus, Package, Building2, Calendar } from 'lucide-react'
+import { ShoppingBag, Users, Percent, CreditCard, UserPlus, Package, Building2, Calendar, Tv, Smartphone, Home as HomeIcon, ChefHat, Shield, MapPin } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ProductCard } from '@/components/ProductCard'
@@ -28,7 +29,7 @@ export default function Home() {
           .limit(4)
         setProducts(data || [])
       } catch {
-        // silently fail
+        toast.error('Gagal memuat data')
       } finally {
         setLoading(false)
       }
@@ -87,6 +88,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Category Grid */}
+      <section className="px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              { icon: Tv, label: 'Elektronik', key: 'ELECTRONICS', color: 'bg-blue-100 text-blue-600' },
+              { icon: Smartphone, label: 'HP & Tablet', key: 'PHONES_TABLETS', color: 'bg-purple-100 text-purple-600' },
+              { icon: HomeIcon, label: 'Peralatan Rumah', key: 'APPLIANCES', color: 'bg-orange-100 text-orange-600' },
+              { icon: ChefHat, label: 'Dapur', key: 'KITCHEN', color: 'bg-emerald-100 text-emerald-600' },
+            ].map((cat) => (
+              <Link key={cat.key} href={`/produk?category=${cat.key}`}>
+                <Card className="group cursor-pointer border-0 shadow-md transition-shadow hover:shadow-lg">
+                  <CardContent className="flex flex-col items-center gap-3 p-6">
+                    <div className={`flex size-12 items-center justify-center rounded-xl ${cat.color} transition-transform group-hover:scale-110`}>
+                      <cat.icon className="size-6" />
+                    </div>
+                    <span className="text-sm font-semibold text-gray-900">{cat.label}</span>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Featured Products */}
       <section className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -101,6 +127,31 @@ export default function Home() {
               ? Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
               : products.map(product => <ProductCard key={product.id} product={product} />)
             }
+          </div>
+        </div>
+      </section>
+
+      {/* Trust / Benefits */}
+      <section className="px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { icon: Percent, title: 'Cicilan 0% Bunga', desc: 'Bayar dengan cicilan mingguan tanpa bunga dari alokasi KKS Anda' },
+              { icon: Shield, title: 'Produk Bersertifikat SNI', desc: 'Semua produk telah memenuhi standar nasional Indonesia' },
+              { icon: MapPin, title: 'Ambil di Koperasi Terdekat', desc: 'Pickup pesanan di koperasi mitra terdekat dari rumah Anda' },
+            ].map((item) => (
+              <Card key={item.title} className="border-0 bg-gray-50">
+                <CardContent className="flex items-start gap-4 p-5">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-red-100">
+                    <item.icon className="size-5 text-red-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-900">{item.title}</h3>
+                    <p className="mt-1 text-xs text-gray-500">{item.desc}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>

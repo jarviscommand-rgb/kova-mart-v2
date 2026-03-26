@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -49,11 +50,14 @@ export default function LoginPage() {
     try {
       const res = await login(email, password)
       if (res.success) {
+        toast.success(t('auth.loginSuccess'))
         router.push('/dashboard')
       } else {
+        toast.error(res.error || t('auth.loginFailed'))
         setServerError(res.error || t('errors.general'))
       }
     } catch {
+      toast.error(t('errors.networkError'))
       setServerError(t('errors.networkError'))
     } finally {
       setIsLoading(false)

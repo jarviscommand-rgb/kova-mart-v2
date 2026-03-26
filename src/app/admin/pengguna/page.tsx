@@ -14,7 +14,13 @@ import { EmptyState } from '@/components/EmptyState'
 import {
   Table, TableHeader, TableRow, TableHead, TableBody, TableCell,
 } from '@/components/ui/table'
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select'
 import { Search, Users } from 'lucide-react'
+import { toast } from 'sonner'
+
+const ROLES = ['ALL', 'USER', 'ADMIN', 'SUPER_ADMIN', 'COOP_STAFF', 'MANUFACTURER'] as const
 
 const roleBadgeColors: Record<string, string> = {
   ADMIN: 'bg-red-100 text-red-800 border-0',
@@ -29,6 +35,7 @@ export default function AdminUsers() {
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('ALL')
 
   useEffect(() => {
     const supabase = createBrowserClient()
@@ -40,7 +47,7 @@ export default function AdminUsers() {
           .order('createdAt', { ascending: false })
         setUsers(data as unknown as User[] ?? [])
       } catch {
-        /* error silenced */
+        toast.error(t('admin.loadFailed'))
       } finally {
         setLoading(false)
       }
@@ -48,11 +55,14 @@ export default function AdminUsers() {
     fetchUsers()
   }, [])
 
-  const filtered = users.filter((u) =>
-    u.fullName.toLowerCase().includes(search.toLowerCase()) ||
-    u.email.toLowerCase().includes(search.toLowerCase()) ||
-    u.nik.includes(search)
-  )
+  const filtered = users.filter((u) => {
+    const matchesSearch =
+      u.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      u.email.toLowerCase().includes(search.toLowerCase()) ||
+      u.nik.includes(search)
+    const matchesRole = roleFilter === 'ALL' || u.role === roleFilter
+    return matchesSearch && matchesRole
+  })
 
   if (loading) {
     return (
@@ -67,14 +77,28 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-gray-900">{t('admin.users')}</h1>
-        <div className="relative w-full sm:w-72">
-          <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
-          <Input
-            placeholder={t('admin.search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-8"
-          />
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
+            <Input
+              placeholder={t('admin.search')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8"
+            />
+          </div>
+          <Select value={roleFilter} onValueChange={(v) => setRoleFilter(v ?? 'ALL')}>
+            <SelectTrigger className="w-full sm:w-40">
+              <SelectValue placeholder={t('admin.role')} />
+            </SelectTrigger>
+            <SelectContent>
+              {ROLES.map((role) => (
+                <SelectItem key={role} value={role}>
+                  {role === 'ALL' ? t('common.all') : role}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -83,19 +107,19 @@ export default function AdminUsers() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={<Users className="size-12" />}
-              title="Tidak ada pengguna ditemukan"
+              title={t('admin.noUsers')}
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead>NIK</TableHead>
-                  <TableHead>Role</TableHead>
+                  <TableHead>{t('admin.name')}</TableHead>
+                  <TableHead>{t('admin.email')}</TableHead>
+                  <TableHead>{t('admin.phone')}</TableHead>
+                  <TableHead>{t('admin.nik')}</TableHead>
+                  <TableHead>{t('admin.role')}</TableHead>
                   <TableHead>{t('admin.status')}</TableHead>
-                  <TableHead>Joined</TableHead>
+                  <TableHead>{t('admin.joined')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

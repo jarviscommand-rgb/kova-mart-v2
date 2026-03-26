@@ -7,7 +7,7 @@ import { useTranslation } from '@/lib/i18n'
 import { useAuth } from '@/lib/auth-context'
 import { createBrowserClient } from '@/lib/supabase'
 import { formatCurrency, formatDateId } from '@/lib/utils'
-import type { Order, OrderItem } from '@/lib/types'
+import type { Order, OrderItem, OrderStatus } from '@/lib/types'
 import { StatusBadge } from '@/components/StatusBadge'
 import { ImageWithFallback } from '@/components/ImageWithFallback'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -19,7 +19,21 @@ import {
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check, AlertTriangle } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+const TIMELINE_STEPS: { status: OrderStatus; labelKey: string; descId: string; descEn: string }[] = [
+  { status: 'INITIATED', labelKey: 'order.statusInitiated', descId: 'Pesanan telah dibuat dan menunggu konfirmasi', descEn: 'Order created and awaiting confirmation' },
+  { status: 'ACCEPTED', labelKey: 'order.statusAccepted', descId: 'Pesanan diterima oleh koperasi', descEn: 'Order accepted by cooperative' },
+  { status: 'PROCESSED', labelKey: 'order.statusProcessed', descId: 'Pesanan sedang diproses dan disiapkan', descEn: 'Order is being prepared' },
+  { status: 'READY_FOR_PICKUP', labelKey: 'order.statusReadyForPickup', descId: 'Pesanan siap diambil di koperasi', descEn: 'Order ready for pickup at cooperative' },
+  { status: 'PICKED_UP', labelKey: 'order.statusPickedUpDone', descId: 'Pesanan telah selesai diambil', descEn: 'Order has been picked up' },
+]
+
+function getStepIndex(status: OrderStatus): number {
+  const idx = TIMELINE_STEPS.findIndex(s => s.status === status)
+  return idx >= 0 ? idx : -1
+}
 
 export default function OrderDetailPage() {
   const { t } = useTranslation()
@@ -94,6 +108,9 @@ export default function OrderDetailPage() {
     )
   }
 
+  const currentStepIndex = getStepIndex(order.status)
+  const isCancelled = order.status === 'CANCELLED' || order.status === 'EXPIRED'
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link
@@ -118,6 +135,96 @@ export default function OrderDetailPage() {
         </div>
         <StatusBadge status={order.status} />
       </div>
+
+      {/* Cancelled / Expired Alert */}
+      {isCancelled && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-600" />
+          <div>
+            <h3 className="font-semibold text-red-800">
+              {order.status === 'CANCELLED' ? 'Pesanan Dibatalkan' : 'Pesanan Kedaluwarsa'}
+            </h3>
+            <p className="mt-1 text-sm text-red-700">
+              {order.status === 'CANCELLED'
+                ? 'Pesanan ini telah dibatalkan. Hubungi koperasi untuk informasi lebih lanjut.'
+                : 'Pesanan ini telah melewati batas waktu pengambilan.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Order Status Timeline - Vertical */}
+      {!isCancelled && (
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>{t('order.timeline')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="relative ml-1">
+              {TIMELINE_STEPS.map((step, idx) => {
+                const isCompleted = idx < currentStepIndex
+                const isCurrent = idx === currentStepIndex
+                const isFuture = idx > currentStepIndex
+                const isLast = idx === TIMELINE_STEPS.length - 1
+
+                return (
+                  <div key={step.status} className="relative flex gap-4 pb-8 last:pb-0">
+                    {/* Vertical line */}
+                    {!isLast && (
+                      <div
+                        className={cn(
+                          'absolute left-[15px] top-8 h-[calc(100%-16px)] w-0.5',
+                          isCompleted ? 'bg-green-500' : 'bg-gray-200'
+                        )}
+                      />
+                    )}
+
+                    {/* Circle */}
+                    <div className="relative z-10 shrink-0">
+                      <div
+                        className={cn(
+                          'flex size-8 items-center justify-center rounded-full border-2',
+                          isCompleted && 'border-green-500 bg-green-500 text-white',
+                          isCurrent && 'border-red-500 bg-red-500 text-white animate-pulse',
+                          isFuture && 'border-gray-300 bg-white text-gray-400'
+                        )}
+                      >
+                        {isCompleted ? (
+                          <Check className="size-4" />
+                        ) : (
+                          <span className="text-xs font-bold">{idx + 1}</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="pt-1">
+                      <p
+                        className={cn(
+                          'text-sm font-semibold',
+                          isCompleted && 'text-green-700',
+                          isCurrent && 'text-red-700',
+                          isFuture && 'text-gray-400'
+                        )}
+                      >
+                        {t(step.labelKey)}
+                      </p>
+                      <p
+                        className={cn(
+                          'mt-0.5 text-xs',
+                          isFuture ? 'text-gray-300' : 'text-gray-500'
+                        )}
+                      >
+                        {step.descId}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="mb-6">
         <CardHeader>

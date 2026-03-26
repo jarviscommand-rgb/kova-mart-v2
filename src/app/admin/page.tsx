@@ -12,6 +12,7 @@ import {
   Table, TableHeader, TableRow, TableHead, TableBody, TableCell,
 } from '@/components/ui/table'
 import { Users, ShoppingCart, DollarSign, Package } from 'lucide-react'
+import { toast } from 'sonner'
 
 interface Stats {
   totalUsers: number
@@ -45,7 +46,7 @@ export default function AdminDashboard() {
         })
         setRecentOrders(recentRes.data as unknown as Order[] ?? [])
       } catch {
-        /* error silenced */
+        toast.error(t('admin.loadFailed'))
       } finally {
         setLoading(false)
       }
@@ -105,11 +106,11 @@ export default function AdminDashboard() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>#</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead>{t('admin.orderNumber')}</TableHead>
+                <TableHead>{t('admin.customer')}</TableHead>
+                <TableHead>{t('admin.amount')}</TableHead>
                 <TableHead>{t('admin.status')}</TableHead>
-                <TableHead>Date</TableHead>
+                <TableHead>{t('admin.date')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -125,7 +126,7 @@ export default function AdminDashboard() {
               {recentOrders.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-gray-500 py-8">
-                    No orders found
+                    {t('admin.noOrders')}
                   </TableCell>
                 </TableRow>
               )}

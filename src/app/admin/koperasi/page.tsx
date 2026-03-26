@@ -6,14 +6,14 @@ import { createBrowserClient } from '@/lib/supabase'
 import type { Cooperative } from '@/lib/types'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import { EmptyState } from '@/components/EmptyState'
 import {
   Table, TableHeader, TableRow, TableHead, TableBody, TableCell,
 } from '@/components/ui/table'
-import { Search, Building2, Eye } from 'lucide-react'
+import { Search, Building2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 export default function AdminCooperatives() {
   const { t } = useTranslation()
@@ -31,7 +31,7 @@ export default function AdminCooperatives() {
           .order('createdAt', { ascending: false })
         setCooperatives(data as unknown as Cooperative[] ?? [])
       } catch {
-        /* error silenced */
+        toast.error(t('admin.loadFailed'))
       } finally {
         setLoading(false)
       }
@@ -74,19 +74,18 @@ export default function AdminCooperatives() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={<Building2 className="size-12" />}
-              title="Tidak ada koperasi ditemukan"
+              title={t('admin.noCooperatives')}
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead>Manager</TableHead>
-                  <TableHead>Staff</TableHead>
+                  <TableHead>{t('admin.name')}</TableHead>
+                  <TableHead>{t('admin.code')}</TableHead>
+                  <TableHead>{t('admin.address')}</TableHead>
+                  <TableHead>{t('admin.manager')}</TableHead>
+                  <TableHead>{t('admin.staff')}</TableHead>
                   <TableHead>{t('admin.status')}</TableHead>
-                  <TableHead>{t('admin.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -98,11 +97,6 @@ export default function AdminCooperatives() {
                     <TableCell>{coop.managerName ?? '-'}</TableCell>
                     <TableCell>{coop.staffCount}</TableCell>
                     <TableCell><StatusBadge status={coop.status} /></TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="icon-sm">
-                        <Eye className="size-4" />
-                      </Button>
-                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { Search, Package } from 'lucide-react'
+import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { ProductCard } from '@/components/ProductCard'
@@ -39,8 +40,8 @@ export default function ProductsPage() {
 
         if (error) throw error
         setProducts((data as Product[]) || [])
-      } catch (err) {
-        console.error('Failed to fetch products:', err)
+      } catch {
+        toast.error('Gagal memuat data')
         setProducts([])
       } finally {
         setLoading(false)

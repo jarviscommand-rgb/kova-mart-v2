@@ -7,7 +7,6 @@ import { formatCurrency, formatDateId } from '@/lib/utils'
 import type { Order, OrderStatus } from '@/lib/types'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge } from '@/components/StatusBadge'
 import { EmptyState } from '@/components/EmptyState'
@@ -17,7 +16,8 @@ import {
 import {
   Table, TableHeader, TableRow, TableHead, TableBody, TableCell,
 } from '@/components/ui/table'
-import { Search, ShoppingCart, Eye } from 'lucide-react'
+import { Search, ShoppingCart } from 'lucide-react'
+import { toast } from 'sonner'
 
 const ORDER_STATUSES: OrderStatus[] = [
   'INITIATED', 'ACCEPTED', 'PROCESSED', 'READY_FOR_PICKUP', 'PICKED_UP', 'CANCELLED', 'EXPIRED',
@@ -30,23 +30,40 @@ export default function AdminOrders() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('ALL')
 
-  useEffect(() => {
+  async function fetchOrders() {
     const supabase = createBrowserClient()
-    async function fetchOrders() {
-      try {
-        const { data } = await supabase
-          .from('orders')
-          .select('*')
-          .order('createdAt', { ascending: false })
-        setOrders(data as unknown as Order[] ?? [])
-      } catch {
-        /* error silenced */
-      } finally {
-        setLoading(false)
-      }
+    try {
+      const { data } = await supabase
+        .from('orders')
+        .select('*')
+        .order('createdAt', { ascending: false })
+      setOrders(data as unknown as Order[] ?? [])
+    } catch {
+      toast.error(t('admin.loadFailed'))
+    } finally {
+      setLoading(false)
     }
-    fetchOrders()
-  }, [])
+  }
+
+  useEffect(() => { fetchOrders() }, [])
+
+  async function handleStatusChange(orderId: string, newStatus: string) {
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      })
+      if (!res.ok) {
+        toast.error(t('admin.statusUpdateFailed'))
+        return
+      }
+      toast.success(t('admin.statusUpdated'))
+      fetchOrders()
+    } catch {
+      toast.error(t('admin.statusUpdateFailed'))
+    }
+  }
 
   const filtered = orders.filter((o) => {
     const matchesSearch = o.orderNumber.toLowerCase().includes(search.toLowerCase())
@@ -95,18 +112,18 @@ export default function AdminOrders() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={<ShoppingCart className="size-12" />}
-              title="Tidak ada pesanan ditemukan"
+              title={t('admin.noOrders')}
             />
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Order #</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Amount</TableHead>
+                  <TableHead>{t('admin.orderNumber')}</TableHead>
+                  <TableHead>{t('admin.customer')}</TableHead>
+                  <TableHead>{t('admin.amount')}</TableHead>
                   <TableHead>{t('admin.status')}</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>{t('admin.actions')}</TableHead>
+                  <TableHead>{t('admin.updateStatus')}</TableHead>
+                  <TableHead>{t('admin.date')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -118,12 +135,22 @@ export default function AdminOrders() {
                     <TableCell>{order.customerName}</TableCell>
                     <TableCell>{formatCurrency(order.finalAmount)}</TableCell>
                     <TableCell><StatusBadge status={order.status} /></TableCell>
-                    <TableCell>{formatDateId(order.createdAt)}</TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon-sm">
-                        <Eye className="size-4" />
-                      </Button>
+                      <Select
+                        value={order.status}
+                        onValueChange={(v) => v && handleStatusChange(order.id, v)}
+                      >
+                        <SelectTrigger className="h-8 w-40 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ORDER_STATUSES.map((s) => (
+                            <SelectItem key={s} value={s}>{s}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </TableCell>
+                    <TableCell>{formatDateId(order.createdAt)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

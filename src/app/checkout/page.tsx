@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 export default function CheckoutPage() {
   const { t } = useTranslation()
@@ -102,11 +103,14 @@ export default function CheckoutPage() {
 
       const data = await res.json()
       if (data.order?.id) {
+        toast.success(t('checkout.orderSuccess'))
         clearCart()
         router.push(`/pesanan/${data.order.id}`)
+      } else {
+        toast.error(data.message || t('checkout.orderFailed'))
       }
     } catch {
-      // error handled silently
+      toast.error(t('checkout.orderFailed'))
     } finally {
       setSubmitting(false)
     }

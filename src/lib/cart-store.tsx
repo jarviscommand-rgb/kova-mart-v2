@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import type { Product, CartItem } from '@/lib/types'
+import { toast } from 'sonner'
 
 interface CartContextType {
   items: CartItem[]
@@ -22,7 +23,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = localStorage.getItem('kovamart-cart')
       if (saved) setItems(JSON.parse(saved))
-    } catch {}
+    } catch {
+      // ignore parse errors
+    }
   }, [])
 
   useEffect(() => {
@@ -41,10 +44,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { product, quantity }]
     })
+    toast.success('Produk ditambahkan ke keranjang')
   }, [])
 
   const removeItem = useCallback((productId: string) => {
     setItems(prev => prev.filter(item => item.product.id !== productId))
+    toast.success('Produk dihapus dari keranjang')
   }, [])
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {

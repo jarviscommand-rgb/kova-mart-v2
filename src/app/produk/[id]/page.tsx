@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { ShoppingCart, ArrowLeft, CheckCircle, Shield } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
@@ -42,8 +43,8 @@ export default function ProductDetailPage() {
 
         if (error) throw error
         setProduct(data as Product)
-      } catch (err) {
-        console.error('Failed to fetch product:', err)
+      } catch {
+        toast.error('Gagal memuat data')
         setProduct(null)
       } finally {
         setLoading(false)
