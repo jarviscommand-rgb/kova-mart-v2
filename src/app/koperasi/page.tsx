@@ -49,7 +49,7 @@ export default function KoperasiPage() {
         if (error) throw error
         setCooperatives(data || [])
       } catch {
-        toast.error('Gagal memuat data')
+        toast.error(t('errors.loadFailed'))
       } finally {
         setLoading(false)
       }
@@ -90,7 +90,7 @@ export default function KoperasiPage() {
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <Input
           type="text"
-          placeholder="Cari koperasi berdasarkan nama atau lokasi..."
+          placeholder={t('koperasi.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-10"
@@ -132,7 +132,7 @@ export default function KoperasiPage() {
                   <div className="flex flex-col items-center gap-1 text-gray-400">
                     <MapPin className="size-6" />
                     <span className="text-xs">
-                      {coop.regency || coop.province || 'Lokasi'}
+                      {coop.regency || coop.province || t('koperasi.location')}
                     </span>
                   </div>
                 </div>
@@ -177,7 +177,7 @@ export default function KoperasiPage() {
 
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 shrink-0 text-gray-400" />
-                  <span>{t('koperasi.staff')}: {coop.staffCount} orang</span>
+                  <span>{t('koperasi.staff')}: {coop.staffCount} {t('koperasi.people')}</span>
                 </div>
               </CardContent>
             </Card>

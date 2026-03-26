@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
 
         setRelatedProducts((related as Product[]) || [])
       } catch {
-        toast.error('Gagal memuat data')
+        toast.error(t('errors.loadFailed'))
         setProduct(null)
       } finally {
         setLoading(false)
@@ -276,7 +276,7 @@ export default function ProductDetailPage() {
             {product.sniCertified && (
               <Badge variant="outline" className="gap-1 border-yellow-300 text-yellow-700">
                 <Shield className="size-3" />
-                SNI
+                {t('product.sniCert')}
               </Badge>
             )}
           </div>
@@ -395,7 +395,7 @@ export default function ProductDetailPage() {
       {relatedProducts.length > 0 && (
         <div className="mt-16">
           <Separator className="mb-8" />
-          <h2 className="mb-6 text-xl font-bold text-gray-900">Produk Terkait</h2>
+          <h2 className="mb-6 text-xl font-bold text-gray-900">{t('product.relatedProducts')}</h2>
           <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {relatedProducts.map((rp) => (
               <ProductCard key={rp.id} product={rp} />

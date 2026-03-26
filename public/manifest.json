@@ -1,0 +1,9 @@
+{
+  "name": "KovaMart",
+  "short_name": "KovaMart",
+  "theme_color": "#dc2626",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "start_url": "/",
+  "icons": []
+}

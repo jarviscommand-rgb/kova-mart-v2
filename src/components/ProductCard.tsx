@@ -50,7 +50,7 @@ export function ProductCard({ product }: { product: Product }) {
             )}
           </div>
           <p className="text-[11px] text-gray-500">
-            Cicilan {formatCurrency(weeklyInstallment)}/minggu
+            {t('product.installmentPerWeek').replace('{amount}', formatCurrency(weeklyInstallment))}
           </p>
           <Button
             size="sm"

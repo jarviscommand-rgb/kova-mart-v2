@@ -125,7 +125,7 @@ export function Navbar() {
                 <Menu className="size-5" />
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
-              <SheetTitle className="sr-only">Menu Navigasi</SheetTitle>
+              <SheetTitle className="sr-only">{t('nav.navigationMenu')}</SheetTitle>
               <div className="flex flex-col gap-4 pt-8">
                 {isAuthenticated && (
                   <div className="mb-2 flex items-center gap-3 rounded-lg bg-gray-50 p-3">

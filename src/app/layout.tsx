@@ -1,15 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: '#dc2626',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -32,6 +40,12 @@ export const metadata: Metadata = {
     description:
       'Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Dapatkan elektronik dan peralatan rumah tangga berkualitas dengan cicilan 0% bunga.',
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'KovaMart',
+  },
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -46,6 +60,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1 pb-20 md:pb-0">{children}</main>
           <Footer />
+          <WhatsAppButton />
           <MobileBottomNav />
         </Providers>
       </body>

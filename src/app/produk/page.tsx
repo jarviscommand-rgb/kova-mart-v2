@@ -77,7 +77,7 @@ export default function ProductsPage() {
       if (error) throw error
       setProducts((data as Product[]) || [])
     } catch {
-      toast.error('Gagal memuat data')
+      toast.error(t('errors.loadFailed'))
       setProducts([])
     } finally {
       setLoading(false)

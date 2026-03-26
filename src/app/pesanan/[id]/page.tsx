@@ -22,12 +22,12 @@ import { Separator } from '@/components/ui/separator'
 import { ArrowLeft, Check, AlertTriangle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const TIMELINE_STEPS: { status: OrderStatus; labelKey: string; descId: string; descEn: string }[] = [
-  { status: 'INITIATED', labelKey: 'order.statusInitiated', descId: 'Pesanan telah dibuat dan menunggu konfirmasi', descEn: 'Order created and awaiting confirmation' },
-  { status: 'ACCEPTED', labelKey: 'order.statusAccepted', descId: 'Pesanan diterima oleh koperasi', descEn: 'Order accepted by cooperative' },
-  { status: 'PROCESSED', labelKey: 'order.statusProcessed', descId: 'Pesanan sedang diproses dan disiapkan', descEn: 'Order is being prepared' },
-  { status: 'READY_FOR_PICKUP', labelKey: 'order.statusReadyForPickup', descId: 'Pesanan siap diambil di koperasi', descEn: 'Order ready for pickup at cooperative' },
-  { status: 'PICKED_UP', labelKey: 'order.statusPickedUpDone', descId: 'Pesanan telah selesai diambil', descEn: 'Order has been picked up' },
+const TIMELINE_STEPS: { status: OrderStatus; labelKey: string; descKey: string }[] = [
+  { status: 'INITIATED', labelKey: 'order.statusInitiated', descKey: 'order.descInitiated' },
+  { status: 'ACCEPTED', labelKey: 'order.statusAccepted', descKey: 'order.descAccepted' },
+  { status: 'PROCESSED', labelKey: 'order.statusProcessed', descKey: 'order.descProcessed' },
+  { status: 'READY_FOR_PICKUP', labelKey: 'order.statusReadyForPickup', descKey: 'order.descReadyForPickup' },
+  { status: 'PICKED_UP', labelKey: 'order.statusPickedUpDone', descKey: 'order.descPickedUp' },
 ]
 
 function getStepIndex(status: OrderStatus): number {
@@ -142,12 +142,12 @@ export default function OrderDetailPage() {
           <AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-600" />
           <div>
             <h3 className="font-semibold text-red-800">
-              {order.status === 'CANCELLED' ? 'Pesanan Dibatalkan' : 'Pesanan Kedaluwarsa'}
+              {order.status === 'CANCELLED' ? t('order.cancelled') : t('order.expired')}
             </h3>
             <p className="mt-1 text-sm text-red-700">
               {order.status === 'CANCELLED'
-                ? 'Pesanan ini telah dibatalkan. Hubungi koperasi untuk informasi lebih lanjut.'
-                : 'Pesanan ini telah melewati batas waktu pengambilan.'}
+                ? t('order.cancelledDesc')
+                : t('order.expiredDesc')}
             </p>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function OrderDetailPage() {
                           isFuture ? 'text-gray-300' : 'text-gray-500'
                         )}
                       >
-                        {step.descId}
+                        {t(step.descKey)}
                       </p>
                     </div>
                   </div>

@@ -26,10 +26,10 @@ import { UserPlus, User, CreditCard, Check } from 'lucide-react'
 
 const TOTAL_STEPS = 3
 
-const STEP_CONFIG = [
-  { icon: UserPlus, name: 'Informasi Akun' },
-  { icon: User, name: 'Data Pribadi' },
-  { icon: CreditCard, name: 'Verifikasi KKS' },
+const STEP_CONFIG_KEYS = [
+  { icon: UserPlus, nameKey: 'auth.stepAccountInfo' },
+  { icon: User, nameKey: 'auth.stepPersonalData' },
+  { icon: CreditCard, nameKey: 'auth.stepKksVerification' },
 ]
 
 export default function RegisterPage() {
@@ -150,7 +150,7 @@ export default function RegisterPage() {
             {/* Step progress with numbered circles and lines */}
             <div className="mb-2">
               <div className="flex items-center justify-between">
-                {STEP_CONFIG.map((cfg, i) => {
+                {STEP_CONFIG_KEYS.map((cfg, i) => {
                   const stepNum = i + 1
                   const isCompleted = step > stepNum
                   const isCurrent = step === stepNum
@@ -178,10 +178,10 @@ export default function RegisterPage() {
                             isCurrent ? 'text-red-700' : isCompleted ? 'text-gray-700' : 'text-gray-400'
                           }`}
                         >
-                          {cfg.name}
+                          {t(cfg.nameKey)}
                         </span>
                       </div>
-                      {i < STEP_CONFIG.length - 1 && (
+                      {i < STEP_CONFIG_KEYS.length - 1 && (
                         <div
                           className={`mx-1 mb-5 h-0.5 flex-1 ${
                             step > stepNum ? 'bg-red-600' : 'bg-gray-200'
@@ -238,7 +238,7 @@ export default function RegisterPage() {
               <>
                 {renderField('kksCardNumber', t('auth.kksNumber'), kksCardNumber, setKksCardNumber, {
                   placeholder: t('auth.kksNumber'),
-                  help: 'Kartu Keluarga Sejahtera (KKS) adalah kartu bantuan sosial dari pemerintah Indonesia yang diberikan kepada keluarga kurang mampu. Nomor kartu tertera di bagian depan kartu Anda.',
+                  help: t('auth.kksHelp'),
                 })}
               </>
             )}

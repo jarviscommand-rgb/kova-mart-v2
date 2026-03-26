@@ -51,13 +51,13 @@ const STATUS_CARD_COLORS: Record<string, string> = {
   CANCELLED: 'bg-red-50 border-red-200 text-red-800',
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  INITIATED: 'Menunggu',
-  ACCEPTED: 'Diterima',
-  PROCESSED: 'Diproses',
-  READY_FOR_PICKUP: 'Siap Diambil',
-  PICKED_UP: 'Sudah Diambil',
-  CANCELLED: 'Dibatalkan',
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  INITIATED: 'status.initiated',
+  ACCEPTED: 'status.accepted',
+  PROCESSED: 'status.processed',
+  READY_FOR_PICKUP: 'status.readyForPickup',
+  PICKED_UP: 'status.pickedUp',
+  CANCELLED: 'status.cancelled',
 }
 
 export default function AdminDashboard() {
@@ -188,7 +188,7 @@ export default function AdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(Object.keys(STATUS_LABELS) as OrderStatus[]).map((status) => {
+            {(Object.keys(STATUS_LABEL_KEYS) as OrderStatus[]).map((status) => {
               const found = orderStatusCounts.find(s => s.status === status)
               const count = found?.count ?? 0
               return (
@@ -198,7 +198,7 @@ export default function AdminDashboard() {
                 >
                   <div className="flex items-center gap-2">
                     <div className={`size-3 rounded-full ${STATUS_COLORS[status] || 'bg-gray-400'}`} />
-                    <span className="text-sm font-medium">{STATUS_LABELS[status]}</span>
+                    <span className="text-sm font-medium">{t(STATUS_LABEL_KEYS[status])}</span>
                   </div>
                   <span className="text-xl font-bold">{count}</span>
                 </div>
@@ -264,13 +264,13 @@ export default function AdminDashboard() {
                 try {
                   const res = await fetch('/api/seed', { method: 'POST' })
                   if (res.ok) {
-                    toast.success('Demo data seeded!')
+                    toast.success(t('toast.seedSuccess'))
                     window.location.reload()
                   } else {
-                    toast.error('Failed to seed data')
+                    toast.error(t('toast.seedFailed'))
                   }
                 } catch {
-                  toast.error('Failed to seed data')
+                  toast.error(t('toast.seedFailed'))
                 }
               }}
             >

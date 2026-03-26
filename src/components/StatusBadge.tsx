@@ -1,4 +1,7 @@
+'use client'
+
 import { Badge } from '@/components/ui/badge'
+import { useTranslation } from '@/lib/i18n'
 
 const statusColors: Record<string, string> = {
   // Order statuses
@@ -22,32 +25,33 @@ const statusColors: Record<string, string> = {
   OVERDUE: 'bg-red-100 text-red-800',
 }
 
-const statusLabels: Record<string, string> = {
-  // Order statuses
-  INITIATED: 'Menunggu',
-  ACCEPTED: 'Diterima',
-  PROCESSED: 'Diproses',
-  READY_FOR_PICKUP: 'Siap Diambil',
-  PICKED_UP: 'Sudah Diambil',
-  CANCELLED: 'Dibatalkan',
-  EXPIRED: 'Kadaluarsa',
-  // User statuses
-  ACTIVE: 'Aktif',
-  PENDING: 'Menunggu',
-  VERIFIED: 'Terverifikasi',
-  SUSPENDED: 'Ditangguhkan',
-  BLOCKED: 'Diblokir',
-  // Cooperative statuses
-  INACTIVE: 'Tidak Aktif',
-  // Payment statuses
-  PAID: 'Lunas',
-  OVERDUE: 'Terlambat',
+const statusKeyMap: Record<string, string> = {
+  INITIATED: 'status.initiated',
+  ACCEPTED: 'status.accepted',
+  PROCESSED: 'status.processed',
+  READY_FOR_PICKUP: 'status.readyForPickup',
+  PICKED_UP: 'status.pickedUp',
+  CANCELLED: 'status.cancelled',
+  EXPIRED: 'status.expired',
+  ACTIVE: 'status.active',
+  PENDING: 'status.pending',
+  VERIFIED: 'status.verified',
+  SUSPENDED: 'status.suspended',
+  BLOCKED: 'status.blocked',
+  INACTIVE: 'status.inactive',
+  PAID: 'status.paid',
+  OVERDUE: 'status.overdue',
 }
 
 export function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation()
+
+  const key = statusKeyMap[status]
+  const label = key ? t(key) : status
+
   return (
     <Badge className={`${statusColors[status] || 'bg-gray-100 text-gray-800'} border-0`}>
-      {statusLabels[status] || status}
+      {label}
     </Badge>
   )
 }

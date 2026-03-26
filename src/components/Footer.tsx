@@ -20,13 +20,13 @@ export function Footer() {
               <span className="text-xl font-bold text-white">Kova<span className="text-red-500">Mart</span></span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-gray-400">
-              Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Belanja mudah dengan Kartu KKS dan cicilan 0% bunga.
+              {t('footer.description')}
             </p>
           </div>
 
           {/* Navigation Links */}
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Navigasi</h3>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t('footer.navigation')}</h3>
             <ul className="space-y-2">
               <li><Link href="/" className="text-sm text-gray-400 transition-colors hover:text-red-400">{t('nav.home')}</Link></li>
               <li><Link href="/produk" className="text-sm text-gray-400 transition-colors hover:text-red-400">{t('nav.products')}</Link></li>
@@ -37,17 +37,17 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Legal</h3>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t('footer.legal')}</h3>
             <ul className="space-y-2">
-              <li><span className="text-sm text-gray-400">Syarat & Ketentuan</span></li>
-              <li><span className="text-sm text-gray-400">Kebijakan Privasi</span></li>
-              <li><span className="text-sm text-gray-400">Kebijakan Pengembalian</span></li>
+              <li><span className="text-sm text-gray-400">{t('footer.terms')}</span></li>
+              <li><span className="text-sm text-gray-400">{t('footer.privacy')}</span></li>
+              <li><span className="text-sm text-gray-400">{t('footer.returns')}</span></li>
             </ul>
           </div>
 
           {/* Contact Info */}
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Kontak</h3>
+            <h3 className="mb-3 text-sm font-semibold text-white">{t('footer.contact')}</h3>
             <ul className="space-y-2">
               <li className="flex items-center gap-2 text-sm text-gray-400">
                 <Phone className="size-4 shrink-0" /> (021) 1234-5678
@@ -64,9 +64,9 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-gray-800 pt-8 sm:flex-row">
-          <p className="text-xs text-gray-500">&copy; 2024 PT KovaMart Indonesia. All rights reserved.</p>
+          <p className="text-xs text-gray-500">{t('footer.copyright').replace('{year}', new Date().getFullYear().toString())}</p>
           <p className="text-xs text-gray-500">
-            Powered by <span className="font-semibold text-gray-400">BeliPlus</span>
+            {t('footer.poweredBy')} <span className="font-semibold text-gray-400">BeliPlus</span>
           </p>
         </div>
       </div>

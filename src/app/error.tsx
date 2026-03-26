@@ -19,7 +19,7 @@ export default function Error({
         {t('errors.general')}
       </h2>
       <p className="mb-6 text-gray-500">
-        Mohon maaf, terjadi kesalahan. Silakan coba lagi.
+        {t('errors.generalDesc')}
       </p>
       <Button onClick={reset} className="bg-red-600 text-white hover:bg-red-700">
         {t('errors.tryAgain')}

@@ -6,14 +6,23 @@ import { useCart } from '@/lib/cart-store'
 import { formatCurrency } from '@/lib/utils'
 import { ImageWithFallback } from '@/components/ImageWithFallback'
 import { EmptyState } from '@/components/EmptyState'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { Minus, Plus, Trash2, ShoppingCart } from 'lucide-react'
+import { Minus, Plus, Trash2, ShoppingCart, AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
+
+const KKS_CREDIT_LIMIT = 200000
+const DEFAULT_INSTALLMENT_WEEKS = 10
 
 export default function KeranjangPage() {
   const { t } = useTranslation()
-  const { items, updateQuantity, removeItem, totalPrice, totalItems } = useCart()
+  const { items, updateQuantity, removeItem, clearCart, totalPrice, totalItems } = useCart()
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
+
+  const creditUsed = Math.min(totalPrice, KKS_CREDIT_LIMIT)
+  const cashRequired = Math.max(0, totalPrice - KKS_CREDIT_LIMIT)
+  const weeklyInstallment = Math.ceil(creditUsed / DEFAULT_INSTALLMENT_WEEKS)
 
   if (items.length === 0) {
     return (
@@ -34,9 +43,51 @@ export default function KeranjangPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-bold text-gray-900">
-        {t('cart.title')} ({totalItems} {t('cart.items')})
-      </h1>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">
+          {t('cart.title')} ({totalItems} {t('cart.items')})
+        </h1>
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+          onClick={() => setShowClearConfirm(true)}
+        >
+          <Trash2 className="size-4" />
+          {t('cart.clearAll')}
+        </Button>
+      </div>
+
+      {/* Clear All Confirmation */}
+      {showClearConfirm && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-yellow-600" />
+          <div className="flex-1">
+            <p className="text-sm font-medium text-yellow-800">
+              {t('cart.clearAllConfirm')}
+            </p>
+            <div className="mt-3 flex gap-2">
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  clearCart()
+                  setShowClearConfirm(false)
+                }}
+              >
+                {t('common.yes')}, {t('cart.clearAll')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setShowClearConfirm(false)}
+              >
+                {t('common.cancel')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -111,7 +162,8 @@ export default function KeranjangPage() {
           })}
         </div>
 
-        <div>
+        <div className="space-y-4">
+          {/* Order Summary */}
           <Card>
             <CardContent className="space-y-3">
               <h3 className="font-semibold text-gray-900">
@@ -131,7 +183,7 @@ export default function KeranjangPage() {
                   {t('cart.creditUsed')}
                 </span>
                 <span className="text-sm font-medium text-green-600">
-                  -{formatCurrency(Math.min(totalPrice, 200000))}
+                  -{formatCurrency(creditUsed)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
@@ -139,7 +191,7 @@ export default function KeranjangPage() {
                   {t('cart.cashAmount')}
                 </span>
                 <span className="text-sm font-medium">
-                  {formatCurrency(Math.max(0, totalPrice - 200000))}
+                  {formatCurrency(cashRequired)}
                 </span>
               </div>
               <Separator />
@@ -157,6 +209,45 @@ export default function KeranjangPage() {
                 </Button>
               </Link>
             </CardFooter>
+          </Card>
+
+          {/* Credit Estimation */}
+          <Card className="border-blue-200 bg-blue-50">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold text-blue-800">
+                {t('cart.creditEstimation')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-blue-700">
+                  {t('cart.estimatedCredit')}
+                </span>
+                <span className="text-sm font-semibold text-blue-800">
+                  {formatCurrency(creditUsed)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-blue-700">
+                  {t('cart.estimatedCash')}
+                </span>
+                <span className="text-sm font-semibold text-blue-800">
+                  {formatCurrency(cashRequired)}
+                </span>
+              </div>
+              <Separator className="bg-blue-200" />
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-blue-700">
+                  {t('cart.estimatedInstallment')}
+                </span>
+                <span className="text-sm font-bold text-blue-900">
+                  {formatCurrency(weeklyInstallment)}/{t('format.weeks')}
+                </span>
+              </div>
+              <p className="text-xs text-blue-600">
+                {t('cart.maxCredit')}: {formatCurrency(KKS_CREDIT_LIMIT)} · {DEFAULT_INSTALLMENT_WEEKS} {t('format.weeks')}
+              </p>
+            </CardContent>
           </Card>
         </div>
       </div>

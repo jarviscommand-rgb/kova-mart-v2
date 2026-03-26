@@ -29,7 +29,7 @@ export default function Home() {
           .limit(4)
         setProducts(data || [])
       } catch {
-        toast.error('Gagal memuat data')
+        toast.error(t('errors.loadFailed'))
       } finally {
         setLoading(false)
       }
@@ -93,10 +93,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              { icon: Tv, label: 'Elektronik', key: 'ELECTRONICS', color: 'bg-blue-100 text-blue-600' },
-              { icon: Smartphone, label: 'HP & Tablet', key: 'PHONES_TABLETS', color: 'bg-purple-100 text-purple-600' },
-              { icon: HomeIcon, label: 'Peralatan Rumah', key: 'APPLIANCES', color: 'bg-orange-100 text-orange-600' },
-              { icon: ChefHat, label: 'Dapur', key: 'KITCHEN', color: 'bg-emerald-100 text-emerald-600' },
+              { icon: Tv, label: t('products.electronics'), key: 'ELECTRONICS', color: 'bg-blue-100 text-blue-600' },
+              { icon: Smartphone, label: t('products.phones'), key: 'PHONES_TABLETS', color: 'bg-purple-100 text-purple-600' },
+              { icon: HomeIcon, label: t('products.appliances'), key: 'APPLIANCES', color: 'bg-orange-100 text-orange-600' },
+              { icon: ChefHat, label: t('products.kitchen'), key: 'KITCHEN', color: 'bg-emerald-100 text-emerald-600' },
             ].map((cat) => (
               <Link key={cat.key} href={`/produk?category=${cat.key}`}>
                 <Card className="group cursor-pointer border-0 shadow-md transition-shadow hover:shadow-lg">
@@ -136,9 +136,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { icon: Percent, title: 'Cicilan 0% Bunga', desc: 'Bayar dengan cicilan mingguan tanpa bunga dari alokasi KKS Anda' },
-              { icon: Shield, title: 'Produk Bersertifikat SNI', desc: 'Semua produk telah memenuhi standar nasional Indonesia' },
-              { icon: MapPin, title: 'Ambil di Koperasi Terdekat', desc: 'Pickup pesanan di koperasi mitra terdekat dari rumah Anda' },
+              { icon: Percent, title: t('home.benefit1Title'), desc: t('home.benefit1Desc') },
+              { icon: Shield, title: t('home.benefit2Title'), desc: t('home.benefit2Desc') },
+              { icon: MapPin, title: t('home.benefit3Title'), desc: t('home.benefit3Desc') },
             ].map((item) => (
               <Card key={item.title} className="border-0 bg-gray-50">
                 <CardContent className="flex items-start gap-4 p-5">

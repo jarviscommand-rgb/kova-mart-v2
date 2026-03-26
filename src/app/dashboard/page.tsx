@@ -114,11 +114,11 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2 pt-1">
                   {user?.isIdentityVerified ? (
                     <Badge className="gap-1 bg-green-100 text-green-700 hover:bg-green-100">
-                      <CheckCircle className="size-3" /> Terverifikasi
+                      <CheckCircle className="size-3" /> {t('dashboard.verified')}
                     </Badge>
                   ) : (
                     <Badge variant="outline" className="gap-1 border-yellow-300 text-yellow-700">
-                      <AlertCircle className="size-3" /> Belum Terverifikasi
+                      <AlertCircle className="size-3" /> {t('dashboard.notVerified')}
                     </Badge>
                   )}
                 </div>
@@ -126,7 +126,7 @@ export default function DashboardPage() {
             </div>
             <Button variant="outline" size="sm" className="shrink-0 gap-1.5">
               <Pencil className="size-3.5" />
-              Edit Profil
+              {t('dashboard.editProfile')}
             </Button>
           </div>
         </CardContent>
@@ -178,7 +178,7 @@ export default function DashboardPage() {
       <Card className="mb-8">
         <CardContent className="p-4 sm:p-6">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-700">Penggunaan Kredit</span>
+            <span className="text-sm font-medium text-gray-700">{t('dashboard.creditUsage')}</span>
             <span className="text-sm text-gray-500">{creditUsagePercent}%</span>
           </div>
           <div className="h-3 w-full overflow-hidden rounded-full bg-gray-100">
@@ -190,8 +190,8 @@ export default function DashboardPage() {
             />
           </div>
           <div className="mt-2 flex justify-between text-xs text-gray-400">
-            <span>{formatCurrency(usedCredit)} terpakai</span>
-            <span>{formatCurrency(totalLimit)} limit</span>
+            <span>{formatCurrency(usedCredit)} {t('dashboard.used')}</span>
+            <span>{formatCurrency(totalLimit)} {t('dashboard.limit')}</span>
           </div>
         </CardContent>
       </Card>

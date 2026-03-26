@@ -524,12 +524,178 @@ export async function GET() {
       demoUserResult = { error: 'Failed to create demo user', note: 'User may already exist' }
     }
 
+    // 5. Seed credit profile for demo user (if user exists)
+    let creditProfileResult = null
+    try {
+      // Try to find existing demo user
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', 'demo@kovamart.id')
+        .single()
+
+      const userId = existingUser?.id || (demoUserResult as unknown as { userId?: string })?.userId
+
+      if (userId) {
+        const { error: cpError } = await supabase
+          .from('credit_profiles')
+          .upsert({
+            id: randomUUID(),
+            userId,
+            totalCreditLimit: 200000,
+            usedCredit: 50000,
+            availableCredit: 150000,
+            monthlyAllocation: 200000,
+            isIdentityVerified: true,
+            updatedAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+          }, { onConflict: 'userId' })
+
+        creditProfileResult = cpError
+          ? { error: cpError.message }
+          : { success: true, userId }
+      }
+    } catch {
+      creditProfileResult = { error: 'Failed to seed credit profile' }
+    }
+
+    // 6. Seed demo orders and order items
+    let ordersResult = null
+    try {
+      const { data: existingUser } = await supabase
+        .from('users')
+        .select('id, fullName')
+        .eq('email', 'demo@kovamart.id')
+        .single()
+
+      const { data: firstCoop } = await supabase
+        .from('cooperatives')
+        .select('id, name')
+        .eq('code', 'KSM')
+        .single()
+
+      const seededProducts = products ?? []
+
+      if (existingUser && firstCoop && seededProducts.length >= 2) {
+        const orderId1 = randomUUID()
+        const orderId2 = randomUUID()
+        const now = new Date()
+        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+
+        const demoOrders = [
+          {
+            id: orderId1,
+            orderNumber: 'KVM-20260301-0001',
+            userId: existingUser.id,
+            customerName: existingUser.fullName || 'Demo User',
+            cooperativeId: firstCoop.id,
+            cooperativeName: firstCoop.name,
+            status: 'READY_FOR_PICKUP',
+            totalAmount: seededProducts[0].discountPrice || seededProducts[0].price,
+            finalAmount: seededProducts[0].discountPrice || seededProducts[0].price,
+            creditAmount: Math.min(200000, seededProducts[0].discountPrice || seededProducts[0].price),
+            cashAmount: Math.max(0, (seededProducts[0].discountPrice || seededProducts[0].price) - 200000),
+            isOnCredit: true,
+            installmentAmount: Math.ceil((seededProducts[0].discountPrice || seededProducts[0].price) / 10),
+            creditTermWeeks: 10,
+            pickupAuthCode: 'KVM-7842',
+            updatedAt: now.toISOString(),
+            createdAt: weekAgo.toISOString(),
+          },
+          {
+            id: orderId2,
+            orderNumber: 'KVM-20260315-0002',
+            userId: existingUser.id,
+            customerName: existingUser.fullName || 'Demo User',
+            cooperativeId: firstCoop.id,
+            cooperativeName: firstCoop.name,
+            status: 'INITIATED',
+            totalAmount: seededProducts[1].discountPrice || seededProducts[1].price,
+            finalAmount: seededProducts[1].discountPrice || seededProducts[1].price,
+            creditAmount: Math.min(200000, seededProducts[1].discountPrice || seededProducts[1].price),
+            cashAmount: Math.max(0, (seededProducts[1].discountPrice || seededProducts[1].price) - 200000),
+            isOnCredit: true,
+            installmentAmount: Math.ceil((seededProducts[1].discountPrice || seededProducts[1].price) / 8),
+            creditTermWeeks: 8,
+            pickupAuthCode: 'KVM-3291',
+            updatedAt: now.toISOString(),
+            createdAt: now.toISOString(),
+          },
+        ]
+
+        const { error: orderError } = await supabase
+          .from('orders')
+          .upsert(demoOrders, { onConflict: 'orderNumber' })
+
+        // Seed order items
+        const demoOrderItems = [
+          {
+            id: randomUUID(),
+            orderId: orderId1,
+            productId: seededProducts[0].id,
+            productName: seededProducts[0].name,
+            productImage: seededProducts[0].images?.[0] || null,
+            quantity: 1,
+            unitPrice: seededProducts[0].price,
+            finalPrice: seededProducts[0].discountPrice || seededProducts[0].price,
+            totalPrice: seededProducts[0].discountPrice || seededProducts[0].price,
+            updatedAt: now.toISOString(),
+            createdAt: weekAgo.toISOString(),
+          },
+          {
+            id: randomUUID(),
+            orderId: orderId2,
+            productId: seededProducts[1].id,
+            productName: seededProducts[1].name,
+            productImage: seededProducts[1].images?.[0] || null,
+            quantity: 1,
+            unitPrice: seededProducts[1].price,
+            finalPrice: seededProducts[1].discountPrice || seededProducts[1].price,
+            totalPrice: seededProducts[1].discountPrice || seededProducts[1].price,
+            updatedAt: now.toISOString(),
+            createdAt: now.toISOString(),
+          },
+          {
+            id: randomUUID(),
+            orderId: orderId2,
+            productId: seededProducts[4].id,
+            productName: seededProducts[4].name,
+            productImage: seededProducts[4].images?.[0] || null,
+            quantity: 2,
+            unitPrice: seededProducts[4].price,
+            finalPrice: seededProducts[4].price * 2,
+            totalPrice: seededProducts[4].price * 2,
+            updatedAt: now.toISOString(),
+            createdAt: now.toISOString(),
+          },
+        ]
+
+        const { error: itemsError } = await supabase
+          .from('order_items')
+          .upsert(demoOrderItems, { onConflict: 'id' })
+
+        ordersResult = {
+          orders: orderError ? { error: orderError.message } : { count: demoOrders.length },
+          orderItems: itemsError ? { error: itemsError.message } : { count: demoOrderItems.length },
+        }
+      } else {
+        ordersResult = { skipped: true, reason: 'Missing user, cooperative, or products' }
+      }
+    } catch {
+      ordersResult = { error: 'Failed to seed orders' }
+    }
+
+    // Return summary
     return NextResponse.json({
-      message: 'Seeded 3 manufacturers, 5 cooperatives, 10 products + demo user',
-      manufacturers: SEED_MANUFACTURERS.length,
-      cooperatives: SEED_COOPERATIVES.length,
-      products: products ?? [],
-      demoUser: demoUserResult,
+      message: 'Seed completed',
+      summary: {
+        manufacturers: SEED_MANUFACTURERS.length,
+        cooperatives: SEED_COOPERATIVES.length,
+        products: products?.length ?? 0,
+        demoUser: demoUserResult,
+        creditProfile: creditProfileResult,
+        orders: ordersResult,
+      },
     })
   } catch {
     return NextResponse.json(
