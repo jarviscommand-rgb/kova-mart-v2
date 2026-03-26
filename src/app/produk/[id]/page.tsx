@@ -14,10 +14,12 @@ import { ProductCard } from '@/components/ProductCard'
 import { useTranslation } from '@/lib/i18n'
 import { useCart } from '@/lib/cart-store'
 import { createBrowserClient } from '@/lib/supabase'
-import { formatCurrency, formatInstallment } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
 import type { Product } from '@/lib/types'
 
-const INSTALLMENT_WEEKS = [4, 8, 12, 16]
+const MIN_WEEKS = 4
+const MAX_WEEKS = 24
+const STEP = 4
 
 export default function ProductDetailPage() {
   const { t } = useTranslation()
@@ -123,6 +125,13 @@ export default function ProductDetailPage() {
     ? Math.round(((product.price - product.discountPrice!) / product.price) * 100)
     : 0
   const inStock = product.stockQuantity > 0
+
+  const weeklyPayment = Math.ceil(price / selectedWeeks)
+  const totalPayment = weeklyPayment * selectedWeeks
+  const weekSteps = Array.from(
+    { length: (MAX_WEEKS - MIN_WEEKS) / STEP + 1 },
+    (_, i) => MIN_WEEKS + i * STEP
+  )
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -276,35 +285,80 @@ export default function ProductDetailPage() {
 
           {/* Installment calculator */}
           <div className="mb-6">
-            <h3 className="mb-3 font-semibold text-gray-900">
-              {t('product.installmentCalc')}
-            </h3>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {INSTALLMENT_WEEKS.map((weeks) => (
-                <button
-                  key={weeks}
-                  onClick={() => setSelectedWeeks(weeks)}
-                  className={`rounded-lg border-2 p-3 text-center transition-colors ${
-                    selectedWeeks === weeks
-                      ? 'border-red-600 bg-red-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="text-xs text-gray-500">
-                    {weeks} {t('product.weeks')}
-                  </div>
-                  <div className="text-sm font-bold text-gray-900">
-                    {formatInstallment(price, weeks).split(' ×')[0]}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {t('product.perWeek')}
-                  </div>
-                </button>
-              ))}
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="font-semibold text-gray-900">
+                {t('installment.title')}
+              </h3>
+              <Badge className="border-0 bg-green-100 text-green-700">
+                {t('installment.zeroInterest')}
+              </Badge>
             </div>
-            <p className="mt-2 text-center text-sm text-gray-500">
-              {formatInstallment(price, selectedWeeks)}
-            </p>
+
+            {/* Slider */}
+            <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-sm text-gray-600">{t('installment.selectedPlan')}</span>
+                <span className="text-lg font-bold text-red-600">
+                  {selectedWeeks} {t('installment.weeks')}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={MIN_WEEKS}
+                max={MAX_WEEKS}
+                step={STEP}
+                value={selectedWeeks}
+                onChange={(e) => setSelectedWeeks(Number(e.target.value))}
+                className="w-full cursor-pointer accent-red-600"
+              />
+              <div className="mt-1 flex justify-between text-xs text-gray-400">
+                {weekSteps.map((w) => (
+                  <span key={w}>{w}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Payment details */}
+            <div className="space-y-2 rounded-lg border border-gray-200 bg-white p-4">
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">{t('installment.weeklyPayment')}</span>
+                <span className="text-lg font-bold text-gray-900">
+                  {formatCurrency(weeklyPayment)}<span className="text-sm font-normal text-gray-500">/{t('installment.perWeek')}</span>
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-gray-600">{t('installment.totalAmount')}</span>
+                <span className="text-sm font-semibold text-gray-900">
+                  {formatCurrency(totalPayment)}
+                </span>
+              </div>
+              <Separator />
+              <div className="flex items-center justify-between text-xs text-gray-500">
+                <span>{t('installment.breakdown')}</span>
+                <span>
+                  {formatCurrency(weeklyPayment)} {t('installment.breakdownFormula').replace('{weeks}', String(selectedWeeks))}
+                </span>
+              </div>
+            </div>
+
+            {/* Visual payment schedule bar */}
+            <div className="mt-3">
+              <p className="mb-2 text-xs font-medium text-gray-500">{t('installment.paymentSchedule')}</p>
+              <div className="flex gap-0.5">
+                {Array.from({ length: selectedWeeks }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-3 flex-1 rounded-sm bg-red-500 transition-all"
+                    style={{ opacity: 0.3 + (0.7 * (i + 1)) / selectedWeeks }}
+                    title={`${t('installment.week')} ${i + 1}: ${formatCurrency(weeklyPayment)}`}
+                  />
+                ))}
+              </div>
+              <div className="mt-1 flex justify-between text-[10px] text-gray-400">
+                <span>{t('installment.week')} 1</span>
+                <span>{t('installment.week')} {selectedWeeks}</span>
+              </div>
+            </div>
           </div>
 
           {/* Add to cart button */}

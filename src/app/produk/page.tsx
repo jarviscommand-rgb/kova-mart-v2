@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Search, Package } from 'lucide-react'
 import { toast } from 'sonner'
@@ -27,7 +27,9 @@ export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<ProductCategory | null>(null)
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Read category from URL params on mount
   useEffect(() => {
@@ -40,28 +42,52 @@ export default function ProductsPage() {
     }
   }, [searchParams])
 
+  // Debounce search input by 300ms
   useEffect(() => {
-    async function fetchProducts() {
-      setLoading(true)
-      try {
-        const supabase = createBrowserClient()
-        const { data, error } = await supabase
-          .from('products')
-          .select('*')
-          .eq('isActive', true)
-          .order('createdAt', { ascending: false })
-
-        if (error) throw error
-        setProducts((data as Product[]) || [])
-      } catch {
-        toast.error('Gagal memuat data')
-        setProducts([])
-      } finally {
-        setLoading(false)
-      }
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current)
     }
-    fetchProducts()
+    debounceTimer.current = setTimeout(() => {
+      setDebouncedSearch(search)
+    }, 300)
+    return () => {
+      if (debounceTimer.current) clearTimeout(debounceTimer.current)
+    }
+  }, [search])
+
+  // Fetch products from Supabase with search query
+  const fetchProducts = useCallback(async (searchQuery: string) => {
+    setLoading(true)
+    try {
+      const supabase = createBrowserClient()
+      let query = supabase
+        .from('products')
+        .select('*')
+        .eq('isActive', true)
+        .order('createdAt', { ascending: false })
+
+      if (searchQuery.trim()) {
+        query = query.or(
+          `name.ilike.%${searchQuery}%,brand.ilike.%${searchQuery}%,nameEn.ilike.%${searchQuery}%`
+        )
+      }
+
+      const { data, error } = await query
+
+      if (error) throw error
+      setProducts((data as Product[]) || [])
+    } catch {
+      toast.error('Gagal memuat data')
+      setProducts([])
+    } finally {
+      setLoading(false)
+    }
   }, [])
+
+  // Re-fetch when debounced search changes
+  useEffect(() => {
+    fetchProducts(debouncedSearch)
+  }, [debouncedSearch, fetchProducts])
 
   const filteredProducts = useMemo(() => {
     let result = products
@@ -70,18 +96,8 @@ export default function ProductsPage() {
       result = result.filter((p) => p.category === activeCategory)
     }
 
-    if (search.trim()) {
-      const query = search.toLowerCase()
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(query) ||
-          p.brand.toLowerCase().includes(query) ||
-          (p.nameEn && p.nameEn.toLowerCase().includes(query))
-      )
-    }
-
     return result
-  }, [products, activeCategory, search])
+  }, [products, activeCategory])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -123,8 +139,7 @@ export default function ProductsPage() {
       {/* Results count */}
       {!loading && filteredProducts.length > 0 && (
         <p className="mb-4 text-sm text-gray-500">
-          {t('products.showing')} {filteredProducts.length} {t('products.of')}{' '}
-          {products.length}
+          {t('search.resultsCount').replace('{count}', String(filteredProducts.length))}
         </p>
       )}
 
@@ -150,8 +165,11 @@ export default function ProductsPage() {
       {!loading && filteredProducts.length === 0 && (
         <EmptyState
           icon={<Package className="size-16" />}
-          title={t('products.noResults')}
-          description={search || activeCategory ? undefined : undefined}
+          title={
+            debouncedSearch
+              ? `${t('search.noResults')} "${debouncedSearch}"`
+              : t('products.noResults')
+          }
           actionLabel={
             search || activeCategory ? t('products.allCategories') : undefined
           }

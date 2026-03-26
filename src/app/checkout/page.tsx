@@ -45,6 +45,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false)
   const [loadingCoops, setLoadingCoops] = useState(true)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [coopError, setCoopError] = useState('')
 
   const creditAmount = Math.min(totalPrice, 200000)
   const cashAmount = Math.max(0, totalPrice - 200000)
@@ -200,7 +201,7 @@ export default function CheckoutPage() {
                         name="cooperative"
                         value={coop.id}
                         checked={selectedCoop === coop.id}
-                        onChange={() => setSelectedCoop(coop.id)}
+                        onChange={() => { setSelectedCoop(coop.id); setCoopError('') }}
                         className="accent-red-600"
                       />
                       <div>
@@ -210,6 +211,9 @@ export default function CheckoutPage() {
                     </label>
                   ))}
                 </div>
+              )}
+              {coopError && (
+                <p className="mt-2 text-xs text-destructive">{coopError}</p>
               )}
             </CardContent>
           </Card>
@@ -286,8 +290,15 @@ export default function CheckoutPage() {
             <CardFooter>
               <Button
                 className="w-full bg-red-600 text-white hover:bg-red-700"
-                disabled={!selectedCoop || !termsAccepted || submitting}
-                onClick={() => setShowConfirm(true)}
+                disabled={!termsAccepted || submitting}
+                onClick={() => {
+                  if (!selectedCoop) {
+                    setCoopError(t('validation.cooperativeRequired'))
+                    return
+                  }
+                  setCoopError('')
+                  setShowConfirm(true)
+                }}
               >
                 {submitting
                   ? t('checkout.processing')

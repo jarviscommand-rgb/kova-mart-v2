@@ -47,6 +47,7 @@ export default function AdminProducts() {
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
   const [form, setForm] = useState(emptyProduct)
   const [imagesText, setImagesText] = useState('')
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
   async function fetchProducts() {
     const supabase = createBrowserClient()
@@ -69,6 +70,7 @@ export default function AdminProducts() {
     setEditingProduct(null)
     setForm(emptyProduct)
     setImagesText('')
+    setFormErrors({})
     setDialogOpen(true)
   }
 
@@ -91,10 +93,22 @@ export default function AdminProducts() {
       manufacturerId: product.manufacturerId,
     })
     setImagesText((product.images || []).join(', '))
+    setFormErrors({})
     setDialogOpen(true)
   }
 
   async function handleSave() {
+    const errors: Record<string, string> = {}
+    if (!form.name.trim()) errors.name = t('validation.nameRequired')
+    if (!form.sku.trim()) errors.sku = t('validation.skuRequired')
+    if (!form.brand.trim()) errors.brand = t('validation.brandRequired')
+    if (!form.price || Number(form.price) <= 0) errors.price = t('validation.priceRequired')
+    if (Number(form.stockQuantity) < 0) errors.stockQuantity = t('validation.stockRequired')
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors)
+      return
+    }
+    setFormErrors({})
     setSaving(true)
     try {
       const body = {
@@ -268,7 +282,8 @@ export default function AdminProducts() {
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label>{t('admin.name')}</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <Input value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setFormErrors(prev => ({ ...prev, name: '' })) }} aria-invalid={!!formErrors.name} />
+              {formErrors.name && <p className="text-xs text-destructive">{formErrors.name}</p>}
             </div>
             <div className="grid gap-2">
               <Label>{t('admin.nameEn')}</Label>
@@ -285,7 +300,8 @@ export default function AdminProducts() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label>{t('admin.sku')}</Label>
-                <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
+                <Input value={form.sku} onChange={(e) => { setForm({ ...form, sku: e.target.value }); setFormErrors(prev => ({ ...prev, sku: '' })) }} aria-invalid={!!formErrors.sku} />
+                {formErrors.sku && <p className="text-xs text-destructive">{formErrors.sku}</p>}
               </div>
               <div className="grid gap-2">
                 <Label>{t('admin.category')}</Label>
@@ -302,7 +318,8 @@ export default function AdminProducts() {
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
                 <Label>{t('admin.brand')}</Label>
-                <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
+                <Input value={form.brand} onChange={(e) => { setForm({ ...form, brand: e.target.value }); setFormErrors(prev => ({ ...prev, brand: '' })) }} aria-invalid={!!formErrors.brand} />
+                {formErrors.brand && <p className="text-xs text-destructive">{formErrors.brand}</p>}
               </div>
               <div className="grid gap-2">
                 <Label>{t('admin.manufacturerId')}</Label>
@@ -312,7 +329,8 @@ export default function AdminProducts() {
             <div className="grid grid-cols-3 gap-4">
               <div className="grid gap-2">
                 <Label>{t('admin.price')}</Label>
-                <Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} />
+                <Input type="number" value={form.price} onChange={(e) => { setForm({ ...form, price: Number(e.target.value) }); setFormErrors(prev => ({ ...prev, price: '' })) }} aria-invalid={!!formErrors.price} />
+                {formErrors.price && <p className="text-xs text-destructive">{formErrors.price}</p>}
               </div>
               <div className="grid gap-2">
                 <Label>{t('admin.discountPrice')}</Label>
@@ -320,7 +338,8 @@ export default function AdminProducts() {
               </div>
               <div className="grid gap-2">
                 <Label>{t('admin.stockQuantity')}</Label>
-                <Input type="number" value={form.stockQuantity} onChange={(e) => setForm({ ...form, stockQuantity: Number(e.target.value) })} />
+                <Input type="number" value={form.stockQuantity} onChange={(e) => { setForm({ ...form, stockQuantity: Number(e.target.value) }); setFormErrors(prev => ({ ...prev, stockQuantity: '' })) }} aria-invalid={!!formErrors.stockQuantity} />
+                {formErrors.stockQuantity && <p className="text-xs text-destructive">{formErrors.stockQuantity}</p>}
               </div>
             </div>
             <div className="grid gap-2">
