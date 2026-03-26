@@ -18,9 +18,14 @@ const SEED_PRODUCTS = [
     category: 'PHONES_TABLETS',
     brand: 'Samsung',
     price: 2499000,
-    discountPrice: null,
+    discountPrice: 2249000,
     stockQuantity: 120,
-    images: ['https://picsum.photos/seed/samsung-a15/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800&h=800&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&h=800&fit=crop',
+    ],
     isFeatured: true,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Samsung,
@@ -42,9 +47,14 @@ const SEED_PRODUCTS = [
     category: 'PHONES_TABLETS',
     brand: 'Xiaomi',
     price: 2299000,
-    discountPrice: null,
+    discountPrice: 2069000,
     stockQuantity: 150,
-    images: ['https://picsum.photos/seed/xiaomi-rn13/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?w=800&h=800&fit=crop',
+    ],
     isFeatured: true,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Xiaomi,
@@ -68,7 +78,12 @@ const SEED_PRODUCTS = [
     price: 2899000,
     discountPrice: null,
     stockQuantity: 75,
-    images: ['https://picsum.photos/seed/samsung-tv32/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=800&h=800&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1461151304267-38535e780c79?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1567690187548-f07b1d7bf5a9?w=800&h=800&fit=crop',
+    ],
     isFeatured: false,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Samsung,
@@ -90,9 +105,14 @@ const SEED_PRODUCTS = [
     category: 'ELECTRONICS',
     brand: 'Xiaomi',
     price: 3499000,
-    discountPrice: null,
+    discountPrice: 3149000,
     stockQuantity: 60,
-    images: ['https://picsum.photos/seed/xiaomi-tv43/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1593784991095-a205069470b6?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1593784991095-a205069470b6?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1558888401-3cc1de77652d?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1509281373149-e957c6296406?w=800&h=800&fit=crop',
+    ],
     isFeatured: true,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Xiaomi,
@@ -116,7 +136,12 @@ const SEED_PRODUCTS = [
     price: 389000,
     discountPrice: null,
     stockQuantity: 200,
-    images: ['https://picsum.photos/seed/miyako-rc509/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1544025162-d76694265947?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1585515320310-259814833e62?w=800&h=800&fit=crop',
+    ],
     isFeatured: false,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Miyako,
@@ -138,9 +163,14 @@ const SEED_PRODUCTS = [
     category: 'KITCHEN',
     brand: 'Miyako',
     price: 299000,
-    discountPrice: null,
+    discountPrice: 269000,
     stockQuantity: 180,
-    images: ['https://picsum.photos/seed/miyako-bl152/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1585515320310-259814833e62?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1585515320310-259814833e62?w=800&h=800&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1570222094114-d054a817e56b?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1525373698358-041e3a460346?w=800&h=800&fit=crop',
+    ],
     isFeatured: false,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Miyako,
@@ -164,7 +194,12 @@ const SEED_PRODUCTS = [
     price: 4299000,
     discountPrice: null,
     stockQuantity: 50,
-    images: ['https://picsum.photos/seed/samsung-rt20/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1536353284924-9220c464e262?w=800&h=800&fit=crop',
+    ],
     isFeatured: true,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Samsung,
@@ -188,7 +223,12 @@ const SEED_PRODUCTS = [
     price: 599000,
     discountPrice: null,
     stockQuantity: 100,
-    images: ['https://picsum.photos/seed/xiaomi-fan2/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1614574762036-6f1e7e19bbcd?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1614574762036-6f1e7e19bbcd?w=800&h=800&fit=crop&crop=left',
+      'https://images.unsplash.com/photo-1560448205-4d9b3e6bb6db?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1617375407361-9815dedd9915?w=800&h=800&fit=crop',
+    ],
     isFeatured: false,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Xiaomi,
@@ -212,7 +252,12 @@ const SEED_PRODUCTS = [
     price: 459000,
     discountPrice: null,
     stockQuantity: 130,
-    images: ['https://picsum.photos/seed/miyako-wd190/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1563351672-62b74891a28a?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1564419320461-6262a0a37442?w=800&h=800&fit=crop',
+    ],
     isFeatured: false,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Miyako,
@@ -236,7 +281,12 @@ const SEED_PRODUCTS = [
     price: 3899000,
     discountPrice: 3499000,
     stockQuantity: 55,
-    images: ['https://picsum.photos/seed/samsung-wm8k/400/400'],
+    images: [
+      'https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1626806819282-2c1dc01a5e0c?w=800&h=800&fit=crop&crop=top',
+      'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=800&h=800&fit=crop',
+      'https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?w=800&h=800&fit=crop',
+    ],
     isFeatured: true,
     isActive: true,
     manufacturerId: MANUFACTURER_IDS.Samsung,
@@ -257,7 +307,7 @@ export async function GET() {
 
     // Add IDs to products
     const productsWithIds = SEED_PRODUCTS.map(p => ({ ...p, id: randomUUID() }))
-    
+
     // Upsert products by SKU to make it idempotent
     const { data: products, error } = await supabase
       .from('products')
@@ -271,9 +321,62 @@ export async function GET() {
       )
     }
 
+    // Seed demo user
+    let demoUserResult = null
+    try {
+      // Create demo auth user via admin API
+      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+        email: 'demo@kovamart.id',
+        password: 'demo123',
+        email_confirm: true,
+      })
+
+      if (authData?.user) {
+        // Create user profile
+        const { error: profileError } = await supabase
+          .from('users')
+          .upsert({
+            id: authData.user.id,
+            email: 'demo@kovamart.id',
+            fullName: 'Demo User',
+            phoneNumber: '081234567890',
+            nik: '3201010101010001',
+            role: 'ADMIN',
+            isActive: true,
+            updatedAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+          }, { onConflict: 'id' })
+
+        // Create credit profile
+        const { error: creditError } = await supabase
+          .from('credits')
+          .upsert({
+            id: randomUUID(),
+            userId: authData.user.id,
+            totalLimit: 200000,
+            usedAmount: 0,
+            availableAmount: 200000,
+            updatedAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+          }, { onConflict: 'userId' })
+
+        demoUserResult = {
+          userId: authData.user.id,
+          email: 'demo@kovamart.id',
+          profileError: profileError?.message || null,
+          creditError: creditError?.message || null,
+        }
+      } else if (authError) {
+        demoUserResult = { error: authError.message, note: 'User may already exist' }
+      }
+    } catch (demoErr) {
+      demoUserResult = { error: 'Failed to create demo user', note: 'User may already exist' }
+    }
+
     return NextResponse.json({
-      message: 'Seeded 10 products',
+      message: 'Seeded 10 products + demo user',
       products: products ?? [],
+      demoUser: demoUserResult,
     })
   } catch (err) {
     return NextResponse.json(

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Search, Package } from 'lucide-react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
@@ -22,10 +23,22 @@ const CATEGORIES: { key: string; value: ProductCategory | null }[] = [
 
 export default function ProductsPage() {
   const { t } = useTranslation()
+  const searchParams = useSearchParams()
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<ProductCategory | null>(null)
+
+  // Read category from URL params on mount
+  useEffect(() => {
+    const categoryParam = searchParams.get('category')
+    if (categoryParam) {
+      const matched = CATEGORIES.find(c => c.value === categoryParam)
+      if (matched) {
+        setActiveCategory(matched.value)
+      }
+    }
+  }, [searchParams])
 
   useEffect(() => {
     async function fetchProducts() {

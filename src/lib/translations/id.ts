@@ -119,7 +119,7 @@ export const id = {
     done: 'Selesai',
     nikPlaceholder: 'Masukkan 16 digit NIK',
     nikHelp: 'NIK terdapat pada KTP Anda',
-    demoCredentials: 'Demo: admin@kovamart.id / password123',
+    demoCredentials: 'Demo: Gunakan email demo@kovamart.id dengan password demo123',
     loginSuccess: 'Berhasil masuk',
     loginFailed: 'Gagal masuk',
     registerSuccess: 'Akun berhasil dibuat',

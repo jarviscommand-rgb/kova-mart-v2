@@ -21,6 +21,16 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { toast } from 'sonner'
 
 export default function CheckoutPage() {
@@ -34,6 +44,7 @@ export default function CheckoutPage() {
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [loadingCoops, setLoadingCoops] = useState(true)
+  const [showConfirm, setShowConfirm] = useState(false)
 
   const creditAmount = Math.min(totalPrice, 200000)
   const cashAmount = Math.max(0, totalPrice - 200000)
@@ -276,12 +287,28 @@ export default function CheckoutPage() {
               <Button
                 className="w-full bg-red-600 text-white hover:bg-red-700"
                 disabled={!selectedCoop || !termsAccepted || submitting}
-                onClick={handleSubmit}
+                onClick={() => setShowConfirm(true)}
               >
                 {submitting
                   ? t('checkout.processing')
                   : t('checkout.confirmOrder')}
               </Button>
+              <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Konfirmasi Pesanan</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Apakah Anda yakin ingin membuat pesanan ini? Pesanan akan diproses dan tidak dapat dibatalkan.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setShowConfirm(false)}>Batal</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => { setShowConfirm(false); handleSubmit() }}>
+                      Ya, Buat Pesanan
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </CardFooter>
           </Card>
         </div>

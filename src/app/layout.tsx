@@ -12,9 +12,26 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "KovaMart - Belanja Mudah dengan Kartu KKS",
+  title: {
+    default: 'KovaMart - Belanja Mudah dengan Kartu KKS',
+    template: '%s | KovaMart',
+  },
   description:
-    "Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Dapatkan elektronik dan peralatan rumah tangga berkualitas dengan cicilan 0% bunga.",
+    'Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Dapatkan elektronik dan peralatan rumah tangga berkualitas dengan cicilan 0% bunga.',
+  openGraph: {
+    title: 'KovaMart - Belanja Mudah dengan Kartu KKS',
+    description:
+      'Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Dapatkan elektronik dan peralatan rumah tangga berkualitas dengan cicilan 0% bunga.',
+    siteName: 'KovaMart',
+    locale: 'id_ID',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KovaMart - Belanja Mudah dengan Kartu KKS',
+    description:
+      'Platform belanja untuk penerima bantuan sosial pemerintah Indonesia. Dapatkan elektronik dan peralatan rumah tangga berkualitas dengan cicilan 0% bunga.',
+  },
 };
 
 export default function RootLayout({

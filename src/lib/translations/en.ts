@@ -119,7 +119,7 @@ export const en = {
     done: 'Done',
     nikPlaceholder: 'Enter 16-digit NIK',
     nikHelp: 'NIK is found on your KTP (ID card)',
-    demoCredentials: 'Demo: admin@kovamart.id / password123',
+    demoCredentials: 'Demo: Use email demo@kovamart.id with password demo123',
     loginSuccess: 'Login successful',
     loginFailed: 'Login failed',
     registerSuccess: 'Account created successfully',
